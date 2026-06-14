@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新竹服務所入口網頁</title>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --sidebar-dark: #0f172a;
+            --accent-primary: #2563eb;
+            --accent-secondary: #6366f1;
+            --card-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --input-border: #e2e8f0;
+            --highlight-bg: #fff7ed;
+            --qa-bg: #f0fdf4;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Inter", "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            color: #1e293b;
+        }
+
+        /* --- 左側導航 --- */
+        .left-sidebar {
+            width: 293px;
+            background: var(--sidebar-dark);
+            color: #f1f5f9;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+        .left-sidebar::-webkit-scrollbar { display: none; }
+        .brand { padding: 24px 24px 10px 24px; font-size: 22px; font-weight: 700; text-align: center; letter-spacing: 1px; }
+        
+        .btn-instruction {
+            margin: 0 40px 15px 40px;
+            padding: 4px 8px;
+            background: #334155;
+            color: #cbd5e1;
+            font-size: 12px;
+            text-align: center;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #475569;
+        }
+        .btn-instruction:hover {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .nav-list { padding: 10px 0; flex-grow: 1; border-top: 1px solid #334155; }
+        .nav-header { padding: 10px 24px; font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
+        .btn-add-circle { cursor: pointer; background: #334155; color: white; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: 0.2s; }
+        .btn-add-circle:hover { background: var(--accent-primary); }
+        
+        .nav-item { padding: 12px 24px; color: #cbd5e1; text-decoration: none; display: block; font-size: 14px; transition: all 0.2s; }
+        .nav-item:hover { background: #1e293b; color: #fff; }
+        .nav-item.active { background: var(--accent-primary); color: #fff; }
+
+        .nav-special-item {
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            display: block;
+            transition: all 0.2s;
+            border: none;
+            box-sizing: border-box;
+        }
+        .nav-special-item:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .sidebar-footer { flex-shrink: 0; position: sticky; bottom: 0; background: var(--sidebar-dark); z-index: 2;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-top: 1px solid #334155;
+            background: #0f172a;
+        }
+
+        /* --- 中央內容區 --- */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            background: #e0f2fe;
+        }
+        .section-header { font-size: 18px; font-weight: 700; color: #334155; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+        .header-title { display: flex; align-items: center; }
+        .header-title::before { content: ""; width: 4px; height: 18px; background: var(--accent-primary); margin-right: 10px; border-radius: 2px; }
+        
+        .query-grid, .feature-grid { display: grid; gap: 12px; margin-bottom: 10px; min-height: 50px; }
+        .query-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+        .feature-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+
+        .btn-query, .btn-feature, .btn-main, .btn-sub, .btn-calc-util { cursor: pointer; user-select: none; transition: all 0.2s; box-sizing: border-box; }
+
+        .btn-query { background: #fff; border: 1px solid #e2e8f0; padding: 14px; border-radius: 10px; text-decoration: none; color: #475569; font-size: 14px; font-weight: 600; text-align: center; box-shadow: var(--card-shadow); display: block; }
+        .btn-query:hover { transform: translateY(-2px); box-shadow: 0 6px 12px -2px rgba(0,0,0,0.1); }
+        
+        .btn-feature { background: #fff; padding: 20px 15px; border-radius: 12px; text-decoration: none; color: #334155; font-weight: 500; text-align: center; box-shadow: var(--card-shadow); border: 1px solid transparent; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; width: 100%; }
+        .btn-feature:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+
+        .btn-calc-util { background: #fff; border: 1px solid #cbd5e1; padding: 12px; border-radius: 10px; text-decoration: none; color: #334155; font-size: 14px; font-weight: 600; text-align: center; display: block; margin-top: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        
+        .btn-important { background: var(--highlight-bg); border: 1px solid #fed7aa; font-weight: 800; }
+        .btn-qa { background: var(--qa-bg); border: 1px solid #bbf7d0; font-weight: 700; }
+
+        .split-btn-container { display: flex; gap: 4px; grid-column: span 1; cursor: grab; }
+        .btn-main { flex: 2.5; }
+        .btn-sub { flex: 1; font-size: 11px; background: #f1f5f9 !important; color: #64748b !important; padding: 20px 5px !important; }
+
+        .sortable-ghost { opacity: 0.4; border: 2px dashed var(--accent-primary) !important; background: #eff6ff !important; }
+
+        /* --- Modal --- */
+        .modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+        .modal-content { background: white; padding: 30px; border-radius: 20px; width: 500px; max-width: 90%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); }
+        .modal-header { font-size: 20px; font-weight: 800; margin-bottom: 20px; color: #0f172a; }
+        .edit-input { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 16px; box-sizing: border-box; margin-bottom: 15px; }
+        
+        .instruction-content { 
+            max-height: 70vh; 
+            overflow-y: auto; 
+            line-height: 1.8; 
+            color: #334155;
+            padding-right: 10px;
+        }
+        .instruction-content h3 { color: var(--accent-primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 5px; margin-top: 20px; }
+        .instruction-content ul { padding-left: 20px; }
+        .instruction-content li { margin-bottom: 10px; }
+        .instruction-content b { color: #0f172a; }
+
+        .color-pickers { display: flex; gap: 20px; margin-bottom: 20px; }
+        .color-field { flex: 1; }
+        .color-field label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 5px; }
+        .color-field input { width: 100%; height: 40px; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; }
+
+        .close-modal { margin-top: 10px; width: 100%; padding: 12px; background: #64748b; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; }
+
+        /* --- 轄區查詢結果樣式 --- */
+        .office-result-card { background: #fff; border: 1px solid #e2e8f0; padding: 15px; border-radius: 12px; margin-bottom: 10px; text-align: left; position: relative; }
+        .office-title { color: var(--accent-primary); font-weight: 800; font-size: 16px; margin-bottom: 8px; border-bottom: 1px solid #f1f5f9; padding-bottom: 5px; }
+        .office-detail { font-size: 13px; line-height: 1.6; color: #475569; }
+        .office-detail b { color: #1e293b; }
+        .map-link { color: #2563eb; text-decoration: none; font-weight: bold; margin-left: 5px; }
+        .map-link:hover { text-decoration: underline; }
+        
+        .btn-office-edit { position: absolute; top: 10px; right: 10px; font-size: 12px; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 2px 8px; border-radius: 4px; cursor: pointer; display: none; }
+
+        /* --- 右側計算機 --- */
+        .calc-sidebar { 
+            width: 220px; 
+            background: var(--sidebar-dark); 
+            border-left: 1px solid #e2e8f0; 
+            display: flex; 
+            flex-direction: column; 
+            flex-shrink: 0; 
+            overflow-x: hidden;
+            overflow-y: auto;
+            scrollbar-width: none; 
+        }
+        .calc-sidebar::-webkit-scrollbar { display: none; }
+
+        .calc-title { padding: 20px; font-weight: 800; font-size: 16px; color: #0f172a; text-align: center; background: #fff; border-bottom: 1px solid #e2e8f0; }
+        .calc-container { padding: 16px; display: flex; flex-direction: column; gap: 16px; flex-grow: 1; box-sizing: border-box; }
+        
+        .bill-card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: var(--card-shadow); }
+        .bill-input-group { 
+            max-height: 180px; 
+            overflow-y: auto; 
+            padding-right: 2px;
+            scrollbar-width: none;
+        }
+        .bill-input-group::-webkit-scrollbar { display: none; }
+
+        .input-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .input-row label { font-size: 12px; color: #64748b; min-width: 50px; }
+        .input-row input { flex: 1; padding: 8px; border-radius: 6px; border: 1px solid var(--input-border); font-size: 14px; outline: none; width: 0; }
+        
+        .result-card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: var(--card-shadow); border-top: 4px solid var(--accent-primary); }
+        .result-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+        .result-row label { font-size: 12px; font-weight: 700; }
+        .result-row input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 20px; font-family: 'Consolas', monospace; border-radius: 8px; border: 1px solid #e2e8f0; font-weight: bold; text-align: right; }
+        
+        .input-total { color: #b45309; background: #fff7ed !important; }
+        .input-pay { color: #1d4ed8; background: #eff6ff !important; }
+        .input-change { color: #dc2626; background: #fef2f2 !important; }
+        .btn-reset { width: 100%; background: #64748b; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.2s; }
+        .btn-reset:hover { background: #475569; }
+
+        .calc-footer-btns { margin-top: auto; padding-top: 16px; }
+        .edit-hint { font-size: 12px; color: #94a3b8; text-align: center; margin-top: 5px; }
+
+        .cash-card-split { display: flex; gap: 15px; margin-bottom: 15px; justify-content: center; }
+        .cash-card-col { width: 180px; }
+        .cash-card-col label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; color: #475569; text-align: center; }
+        .scroll-list { max-height: 250px; overflow-y: auto; padding: 10px; border-radius: 12px; border: 1px solid #e2e8f0; scrollbar-width: none; }
+        .scroll-list::-webkit-scrollbar { display: none; }
+        .input-row-mini label { min-width: 25px; font-size: 12px; }
+        .input-row-mini input { width: 100%; padding: 6px 8px; font-size: 14px; }
+
+        /* ── 水費計算 Modal ── */
+        .wc-tab-btn { flex:1; min-width:80px; padding:8px 4px; font-size:12px; font-weight:600;
+            border:2px solid #e2e8f0; border-radius:8px; background:#f1f5f9; color:#475569;
+            cursor:pointer; transition:all 0.2s; white-space:nowrap; }
+        .wc-tab-btn:hover { border-color:#93c5fd; background:#eff6ff; color:#1d4ed8; }
+        .wc-tab-btn.active { border-color:var(--accent-primary); background:var(--accent-primary); color:white; }
+        .wc-input-row { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+        .wc-input-row label { font-size:12px; font-weight:600; color:#64748b; width:72px; flex-shrink:0; }
+        .wc-input-row select, .wc-input-row input[type="number"] {
+            flex:1; min-width:0; padding:8px; border:1.5px solid #e2e8f0;
+            border-radius:8px; font-size:13px; outline:none; background:white;
+            box-sizing:border-box; -moz-appearance:textfield; }
+        .wc-input-row input[type="number"]::-webkit-inner-spin-button,
+        .wc-input-row input[type="number"]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+        .wc-input-row select:focus, .wc-input-row input:focus { border-color:var(--accent-primary); }
+        .wc-result-box { display:flex; justify-content:space-between; align-items:center;
+            padding:6px 10px; border-radius:8px; margin-bottom:4px; background:white; border:1px solid #e2e8f0; }
+        .wc-result-box .wc-lbl { font-size:12px; color:#64748b; font-weight:600; }
+        .wc-result-box .wc-val { font-size:15px; font-weight:700; color:#1e293b; font-family:'Consolas',monospace; }
+        .wc-result-box.green { background:#f0fdf4; border-color:#bbf7d0; }
+        .wc-result-box.green .wc-lbl { color:#15803d; }
+        .wc-result-box.green .wc-val { color:#15803d; }
+        .wc-result-box.orange { background:#fff7ed; border-color:#fed7aa; }
+        .wc-result-box.orange .wc-lbl { color:#92400e; }
+        .wc-result-box.orange .wc-val { color:#c2410c; font-size:16px; }
+        .wc-subtotal-bar { background:#0f172a; color:white; border-radius:10px; padding:10px 14px;
+            display:flex; justify-content:space-between; align-items:center; margin:6px 0 10px; }
+        .wc-subtotal-bar .wc-sub-label { font-size:13px; font-weight:600; }
+        .wc-subtotal-bar .wc-sub-val { font-size:20px; font-weight:800; font-family:'Consolas',monospace; color:#fbbf24; }
+        .wc-subtotal-bar.purple .wc-sub-val { color:#a5b4fc; }
+        .wc-grand-total { background:linear-gradient(135deg,#1e40af,#7c3aed); color:white;
+            border-radius:14px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; margin-top:4px; }
+        .wc-grand-total .wc-gt-label { font-size:16px; font-weight:700; }
+        .wc-grand-total .wc-gt-sub { font-size:11px; opacity:0.7; margin-top:2px; }
+        .wc-grand-total .wc-gt-val { font-size:32px; font-weight:800; font-family:'Consolas',monospace; }
+        .wc-section-hdr { font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase;
+            letter-spacing:0.5px; margin:8px 0 6px; }
+        .wc-2col { display:flex; gap:6px; margin-bottom:4px; }
+        .wc-2col > * { flex:1; }
+        #wc-adj-section { display:none; gap:8px; margin-bottom:6px; }
+
+        /* ── 天氣小工具 ── */
+        .wx-widget { margin:10px 12px 4px; background:linear-gradient(135deg,#1e3a8a,#0369a1);
+            border-radius:12px; padding:12px; color:white; }
+        .wx-hdr { font-size:11px; font-weight:700; opacity:.85; margin-bottom:8px;
+            display:flex; justify-content:space-between; align-items:center; }
+        .wx-hdr a { font-size:10px; opacity:.65; color:white; text-decoration:none; }
+        .wx-hdr a:hover { opacity:1; text-decoration:underline; }
+        .wx-days { display:flex; gap:5px; }
+        .wx-day { flex:1; background:rgba(255,255,255,.15); border-radius:9px;
+            padding:8px 4px; text-align:center; }
+        .wx-day .wxd-label { font-size:10px; opacity:.8; }
+        .wx-day .wxd-icon  { font-size:22px; margin:4px 0 3px; }
+        .wx-day .wxd-temp  { font-size:11px; font-weight:700; white-space:nowrap; }
+        .wx-day .wxd-pop   { font-size:10px; opacity:.75; margin-top:3px; }
+        .wx-msg { font-size:11px; opacity:.65; text-align:center; padding:10px 0; }
+
+        /* ── 行政院人事行政總處 行事曆 ── */
+        .cal-widget{margin:4px 12px 6px;background:white;border-radius:12px;
+            padding:10px;border:1px solid #e2e8f0;}
+        .cal-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+        .cal-topbar b{font-size:11px;font-weight:700;color:#1e293b;}
+        .cal-dgpa{font-size:10px;color:#2563eb;text-decoration:none;white-space:nowrap;}
+        .cal-dgpa:hover{text-decoration:underline;}
+        .cal-month-hdr{text-align:center;font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;}
+        .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;}
+        .cal-dow{text-align:center;font-size:9px;font-weight:700;color:#94a3b8;padding:2px 0;}
+        .cal-dow:first-child{color:#ef4444;}
+        .cal-dow:last-child{color:#3b82f6;}
+        .cal-d{text-align:center;padding:3px 1px;border-radius:3px;font-size:10px;line-height:1.4;}
+        .cal-d.work{color:#374151;}
+        .cal-d.wkend{background:#eff6ff;color:#1d4ed8;font-weight:600;}
+        .cal-d.hol{background:#fef2f2;color:#dc2626;font-weight:700;}
+        .cal-d.makeup{background:#fef3c7;color:#92400e;}
+        .cal-d.today{background:#2563eb;color:white;font-weight:700;border-radius:50%;}
+        .cal-divider{border-top:1px dashed #e2e8f0;margin:6px 0;}
+        .cal-legend{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
+        .cal-leg{display:flex;align-items:center;gap:2px;font-size:9px;color:#64748b;}
+        .cal-lb{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+
+        /* ── MPAS 雙週降雨書籤 & 面板 ── */
+        .mpas-bm{margin:6px 12px 4px;padding:10px 12px;
+            background:linear-gradient(135deg,#0369a1,#0ea5e9);
+            color:white;border-radius:10px;cursor:pointer;font-size:13px;
+            font-weight:700;text-align:center;transition:all .2s;
+            display:flex;align-items:center;justify-content:center;gap:6px;}
+        .mpas-bm:hover{opacity:.9;transform:translateY(-1px);}
+        .mpas-bm.active{background:linear-gradient(135deg,#1e40af,#7c3aed);}
+        #mpas-panel{display:none;flex:1;flex-direction:column;
+            overflow:hidden;min-width:0;background:#f0f4f8;}
+        .mpas-hdr{display:flex;justify-content:space-between;align-items:center;
+            padding:10px 18px;background:white;border-bottom:1px solid #e2e8f0;
+            flex-shrink:0;gap:10px;}
+        .mpas-hdr-info{display:flex;align-items:center;gap:10px;}
+        .mpas-hdr-title{font-size:14px;font-weight:700;color:#1e293b;}
+        .mpas-hdr-sub{font-size:11px;color:#64748b;}
+        .mpas-hdr-btns{display:flex;gap:6px;align-items:center;flex-shrink:0;}
+        .mpas-hdr-btns a{font-size:12px;padding:6px 12px;background:#e2e8f0;
+            border-radius:6px;text-decoration:none;color:#475569;}
+        .mpas-hdr-btns a:hover{background:#cbd5e1;}
+        .mpas-back{font-size:12px;padding:6px 14px;background:#0f172a;color:white;
+            border:none;border-radius:6px;cursor:pointer;font-weight:600;}
+        .mpas-back:hover{background:#1e293b;}
+        #mpas-iframe{flex:1;border:none;width:100%;display:block;}
+        #mpas-fallback{display:none;flex:1;align-items:center;
+            justify-content:center;flex-direction:column;gap:14px;padding:40px;text-align:center;}
+        .mpas-fb-icon{font-size:52px;}
+        .mpas-fb-title{font-size:18px;font-weight:700;color:#1e293b;}
+        .mpas-fb-desc{font-size:13px;color:#64748b;max-width:380px;line-height:1.6;}
+        .mpas-fb-btn{padding:13px 28px;background:linear-gradient(135deg,#0369a1,#0ea5e9);
+            color:white;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px;}
+        .mpas-fb-btn:hover{opacity:.9;}
+
+        /* ── 行事曆書籤 ── */
+        .cal-bm{margin:6px 12px 4px;padding:9px 12px;
+            background:linear-gradient(135deg,#065f46,#10b981);
+            color:white;border-radius:10px;cursor:pointer;font-size:13px;
+            font-weight:700;text-align:center;transition:all .2s;
+            display:flex;align-items:center;justify-content:center;gap:6px;}
+        .cal-bm:hover{opacity:.9;transform:translateY(-1px);}
+        .cal-bm.active{background:linear-gradient(135deg,#1e40af,#7c3aed);}
+        /* ── 全年行事曆面板 ── */
+        #cal-panel{display:none;flex:1;flex-direction:column;overflow:hidden;min-width:0;background:#f0f4f8;}
+        .cal-full-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px;overflow:auto;}
+        .cal-full-month{background:white;border-radius:12px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.07);}
+        /* ── 中間結帳書籤 ── */
+        .czr-bm{margin:4px 12px;padding:9px 12px;
+            background:linear-gradient(135deg,#7c2d12,#f97316);
+            color:white;border-radius:10px;cursor:pointer;font-size:13px;
+            font-weight:700;text-align:center;transition:all .2s;
+            display:flex;align-items:center;justify-content:center;gap:6px;}
+        .czr-bm:hover{opacity:.9;transform:translateY(-1px);}
+        .czr-bm.active{background:linear-gradient(135deg,#1e40af,#7c3aed);}
+        /* ── 中間結帳面板 ── */
+        #czr-panel{display:none;flex:1;flex-direction:column;overflow:hidden;min-width:0;background:#f8fafc;}
+        .czr-body{display:flex;gap:16px;padding:16px;overflow:auto;flex:1;align-items:flex-start;}
+        .czr-inputs{width:268px;flex-shrink:0;background:#f8fafc;border-radius:12px;padding:16px;border:1px solid #e2e8f0;}
+        .czr-outputs{flex:1;min-width:0;background:#f8fafc;border-radius:12px;padding:16px;border:1px solid #e2e8f0;}
+        .czr-ratio-badge{background:#475569;color:white;border-radius:10px;padding:10px 14px;
+            display:flex;justify-content:space-between;align-items:center;margin-top:6px;}
+
+        /* ── 佈告欄 ── */
+        .wb-wrap{display:flex;flex-direction:column;flex:1;overflow:hidden;}
+        .wb-hdr{display:flex;justify-content:space-between;align-items:center;
+            padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e2e8f0;flex-shrink:0;}
+        .wb-hdr-ttl{font-size:12px;font-weight:700;color:#1e293b;}
+        .wb-status{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600;}
+        .wb-cfg{padding:6px 10px;background:#f0f4f8;border-bottom:1px solid #e2e8f0;flex-shrink:0;}
+        .wb-pin-area{background:#fffbeb;padding:6px 10px;border-bottom:1px solid #fde68a;
+            flex-shrink:0;display:none;}
+        .wb-pin-lbl{font-size:10px;font-weight:700;color:#92400e;margin-bottom:2px;}
+        .wb-pin-txt{font-size:11px;color:#78350f;word-break:break-word;}
+        .wb-feed{flex:1;overflow-y:auto;padding:8px 6px;display:flex;flex-direction:column;gap:5px;}
+        .wb-msg{background:white;border-radius:8px;padding:7px 9px;border:1px solid #e2e8f0;}
+        .wb-msg-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;}
+        .wb-msg-uid{font-weight:700;color:#1d4ed8;font-size:11px;}
+        .wb-msg-ts{color:#94a3b8;font-size:10px;}
+        .wb-msg-body{color:#374151;word-break:break-word;font-size:11px;line-height:1.5;}
+        .wb-msg-img{max-width:100%;border-radius:6px;margin-top:4px;display:block;cursor:zoom-in;}
+        .wb-msg-act{display:flex;gap:4px;margin-top:4px;}
+        .wb-mbtn{font-size:10px;padding:2px 6px;border:1px solid #e2e8f0;border-radius:4px;
+            cursor:pointer;background:white;color:#64748b;}
+        .wb-mbtn:hover{background:#f1f5f9;}
+        .wb-pmsg{background:#fef3c7;border-color:#fde68a;}
+        .wb-inp-area{padding:8px;border-top:1px solid #e2e8f0;background:#f8fafc;flex-shrink:0;}
+        .wb-row{display:flex;gap:4px;margin-bottom:4px;align-items:center;}
+        .wb-in{padding:5px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:11px;
+            box-sizing:border-box;outline:none;}
+        .wb-in:focus{border-color:var(--accent-primary);}
+        .wb-ta{width:100%;resize:none;margin-bottom:4px;}
+        .wb-send{padding:6px 12px;background:var(--accent-primary);color:white;border:none;
+            border-radius:6px;cursor:pointer;font-size:11px;font-weight:700;flex-shrink:0;}
+        .wb-send:hover{background:#1d4ed8;}
+        .wb-ibtn{padding:5px 8px;background:#e2e8f0;border:none;border-radius:6px;
+            cursor:pointer;font-size:11px;flex-shrink:0;}
+
+        /* ── AI 小幫手 ── */
+        #ai-modal .modal-content { width:760px; height:82vh; display:flex; flex-direction:column; padding:0; overflow:hidden; border-radius:16px; }
+        .ai-hdr { background:linear-gradient(135deg,#1e293b,#1d4ed8); color:white; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+        .ai-hdr-title { font-size:16px; font-weight:700; }
+        .ai-hdr-sub { font-size:11px; opacity:.7; }
+        .ai-messages { flex:1; overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:10px; background:#f8fafc; }
+        .ai-bubble { max-width:88%; border-radius:12px; padding:10px 14px; font-size:13px; line-height:1.6; white-space:pre-wrap; word-break:break-word; }
+        .ai-user { background:#1d4ed8; color:white; align-self:flex-end; border-bottom-right-radius:4px; }
+        .ai-bot { background:white; color:#1e293b; align-self:flex-start; border:1px solid #e2e8f0; border-bottom-left-radius:4px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+        .ai-bot-name { font-size:10px; font-weight:700; color:#6366f1; margin-bottom:3px; }
+        .ai-thinking { color:#94a3b8; font-style:italic; }
+        .ai-file-preview { font-size:11px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; padding:5px 8px; color:#1d4ed8; margin-bottom:4px; display:flex; align-items:center; gap:5px; }
+        .ai-inp-area { padding:10px 12px; border-top:1px solid #e2e8f0; background:white; flex-shrink:0; }
+        .ai-inp-row { display:flex; gap:6px; align-items:flex-end; }
+        .ai-ta { flex:1; resize:none; border:1.5px solid #e2e8f0; border-radius:10px; padding:9px 12px; font-size:13px; outline:none; font-family:inherit; }
+        .ai-ta:focus { border-color:#6366f1; }
+        .ai-send { padding:10px 18px; background:linear-gradient(135deg,#6366f1,#1d4ed8); color:white; border:none; border-radius:10px; cursor:pointer; font-size:13px; font-weight:700; flex-shrink:0; }
+        .ai-send:disabled { opacity:.5; cursor:not-allowed; }
+        .ai-tools { display:flex; gap:5px; margin-bottom:6px; }
+        .ai-tool-btn { padding:5px 10px; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:6px; cursor:pointer; font-size:11px; color:#475569; display:flex; align-items:center; gap:4px; }
+        .ai-tool-btn:hover { background:#e2e8f0; }
+        .ai-history { display:flex; flex-direction:column; gap:3px; margin-bottom:6px; }
+    </style>
+</head>
+<body>
+
+    <aside class="left-sidebar">
+        <div class="brand">新竹服務所</div>
+        <div class="btn-instruction" onclick="openInstructionModal()">系統使用說明</div>
+        
+        <div class="nav-list">
+            <div class="nav-header">
+                <span>收費入口</span>
+                <div class="btn-add-circle" onclick="openAddModal('nav-container')">+</div>
+            </div>
+            <div id="nav-container"></div>
+            
+            <div class="nav-header" style="margin-top:20px;">
+                <span>其他收費</span>
+                <div class="btn-add-circle" onclick="openAddModal('nav-special-container')">+</div>
+            </div>
+            <div id="nav-special-container" style="padding: 0 20px; display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+
+
+        <!-- ── 行政院人事行政總處 三月行事曆 ── -->
+        <div class="cal-widget">
+            <div class="cal-topbar">
+                <b>📅 行政機關行事曆</b>
+                <a class="cal-dgpa" href="https://www.dgpa.gov.tw/informationlist?uid=30" target="_blank">人事總處 ↗</a>
+            </div>
+            <div id="cal-body"><div style="font-size:11px;color:#94a3b8;text-align:center;padding:10px 0;">載入中...</div></div>
+        </div>
+
+
+        <!-- ── 近3日新竹市天氣 ── -->
+        <div class="wx-widget">
+            <div class="wx-hdr">
+                🌤 近3日新竹市天氣
+                <a href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=10018" target="_blank">中央氣象署 ↗</a>
+            </div>
+            <div id="wx-loading" class="wx-msg">載入中...</div>
+            <div id="wx-days" class="wx-days" style="display:none;"></div>
+        </div>
+
+        <div id="cal-bm" class="cal-bm" onclick="openCalView()">📅 行政機關行事曆</div>
+        <div id="mpas-bm" class="mpas-bm" onclick="openMpasView()">
+            🌧 MPAS 雙週降雨預測
+        </div>
+        <div style="padding:6px 12px 2px;">
+            <button onclick="openAiModal()" style="width:100%;padding:10px;border:none;border-radius:10px;cursor:pointer;background:linear-gradient(135deg,#6366f1,#4f46e5);color:white;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s;">
+                🤖 AI 小幫手
+            </button>
+        </div>
+        <div style="padding:8px 0; border-top:1px solid #334155; display:flex; gap:6px;">
+            <a href="javascript:openWaterCalcModal()" class="nav-item"
+               style="flex:1; color:#60a5fa; font-weight:700; display:flex; align-items:center; justify-content:center; gap:4px; font-size:13px; padding:10px 4px;">
+                💧 水費計算
+            </a>
+            <div id="czr-bm" onclick="openCzrView()"
+               style="flex:1; background:linear-gradient(135deg,#7c2d12,#f97316); color:white;
+                      border-radius:8px; cursor:pointer; font-size:12px; font-weight:700;
+                      display:flex; align-items:center; justify-content:center; gap:4px;
+                      padding:10px 4px; transition:all .2s; text-align:center;">
+                🧾 中結計算
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <a href="https://bmaps/BA/BA5300.aspx" target="_blank" style="background:#ff0000; color:white; padding:12px; border-radius:8px; text-align:center; text-decoration:none; font-size:14px; font-weight:600;">櫃台入款登記</a>
+            <a href="javascript:void(0)" onclick="openCashModal()" style="background:#ff0000; color:white; padding:12px; border-radius:8px; text-align:center; text-decoration:none; font-size:14px; font-weight:600;">櫃台現金/刷卡結算</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <section>
+            <div class="section-header">
+                <div class="header-title">快速查詢資料</div>
+                <div class="btn-add-circle" onclick="openAddModal('query-sort')">+</div>
+            </div>
+            <div id="query-sort" class="query-grid"></div>
+        </section>
+
+        <section>
+            <div class="section-header">
+                <div class="header-title">櫃台受理</div>
+                <div class="btn-add-circle" onclick="openAddModal('feature-sort')">+</div>
+            </div>
+            <div id="feature-sort" class="feature-grid"></div>
+        </section>
+
+        <section>
+            <div class="section-header">
+                <div class="header-title">補開收據&amp;登記資料異動</div>
+                <div class="btn-add-circle" onclick="openAddModal('receipt-sort')">+</div>
+            </div>
+            <div id="receipt-sort" class="feature-grid"></div>
+        </section>
+
+        <section>
+            <div class="section-header">
+                <div class="header-title">抄表資料</div>
+                <div class="btn-add-circle" onclick="openAddModal('meter-sort')">+</div>
+            </div>
+            <div id="meter-sort" class="feature-grid"></div>
+        </section>
+
+        <section>
+            <div class="section-header">
+                <div class="header-title">常用系統</div>
+                <div class="btn-add-circle" onclick="openAddModal('important-sort')">+</div>
+            </div>
+            <div id="important-sort" class="feature-grid"></div>
+        </section>
+
+        <section>
+            <div class="section-header">
+                <div class="header-title">各項 Q&A</div>
+                <div class="btn-add-circle" onclick="openAddModal('qa-sort')">+</div>
+            </div>
+            <div id="qa-sort" class="feature-grid"></div>
+        </section>
+        <p class="edit-hint">💡 提示：右鍵編輯/刪除按鈕，「+」號新增新按鈕。拖曳可換位置。</p>
+    </main>
+
+    <div id="instructionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">新竹服務所入口網頁系統操作說明</div>
+            <div class="instruction-content">
+                <p>本系統專為櫃台收費與業務辦理設計，整合了查詢、辦理及試算功能。</p>
+                
+                <h3>1. 核心功能操作</h3>
+                <ul>
+                    <li><b>收費與業務入口：</b>點擊左側「收費入口」或中央「一般業務」按鈕，可直接開啟對應的業務系統連結。</li>
+                    <li><b>轄區查詢：</b>點擊「📍 依地址查詢服務所」，輸入關鍵字（如：美濃、楠梓）即可快速查詢全台各服務所的代碼、電話與地址。</li>
+                    <li><b>收銀試算（右側）：</b>
+                        <br>- <b>新增帳單：</b>輸入多筆帳單金額後會自動加總。
+                        <br>- <b>找零計算：</b>輸入「實收現金」，系統將立即顯示應找零金額。
+                    </li>
+                    <li><b>結算工具：</b>左下角「櫃台現金/刷卡結算」可分別輸入現金與刷卡明細，協助每日帳務統計。</li>
+                </ul>
+
+                <h3>2. 個性化自定義</h3>
+                <ul>
+                    <li><b>新增按鈕：</b>點擊區塊標題旁的「+」號，可自行新增常用的網頁連結。</li>
+                    <li><b>編輯與刪除：</b>在現有按鈕上點擊滑鼠右鍵，即可修改名稱、網址或變更顏色。</li>
+                    <li><b>排序功能：</b>直接用滑鼠拖曳按鈕，即可依照個人使用習慣調整順序。</li>
+                </ul>
+                <p style="background: #fff7ed; padding: 10px; border-radius: 8px; margin-top: 15px;">
+                    💡 <b>小提醒：</b>所有自定義的設定都會儲存在瀏覽器中，方便您下次直接使用。
+                </p>
+            </div>
+            <button class="close-modal" style="background: var(--accent-primary);" onclick="closeInstructionModal()">我知道了</button>
+        </div>
+    </div>
+
+    <div id="editLinkModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalTitle">編輯資訊</div>
+            <input type="hidden" id="editId">
+            <input type="hidden" id="editContainer">
+            <label style="display:block; margin-bottom:5px; font-size:14px; font-weight:bold;">顯示名稱：</label>
+            <input type="text" id="editNameInput" class="edit-input">
+            <label style="display:block; margin-bottom:5px; font-size:14px; font-weight:bold;">連結網址 (URL)：</label>
+            <input type="text" id="editUrlInput" class="edit-input">
+            <label id="subUrlLabel" style="display:none; margin-bottom:5px; font-size:14px; font-weight:bold;">說明連結 (選填)：</label> <input type="text" id="editSubUrlInput" class="edit-input" style="display:none;" placeholder="若有說明連結請填入">
+            <div class="color-pickers">
+                <div class="color-field">
+                    <label>背景顏色</label>
+                    <input type="color" id="editBgColor">
+                </div>
+                <div class="color-field">
+                    <label>文字顏色</label>
+                    <input type="color" id="editTextColor">
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="close-modal" style="flex:1; background:#2563eb;" onclick="saveLinkEdit()">儲存</button>
+                <button id="btnDelete" class="close-modal" style="flex:1; background:#dc2626;" onclick="deleteLink()">刪除</button>
+                <button class="close-modal" style="flex:1;" onclick="closeEditModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="addressModal" class="modal">
+        <div class="modal-content" style="width: 600px;">
+            <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center;">
+                <span>服務所/營運所 轄區查詢</span>
+                <button onclick="toggleOfficeAdmin()" style="font-size:12px; cursor:pointer; background:none; border:1px solid #cbd5e1; border-radius:4px; padding:2px 5px;">維護模式</button>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <input type="text" id="addressInput" class="edit-input" placeholder="輸入關鍵字 (如: 楠梓、76、美濃)" oninput="searchOffice()">
+                <button id="btnAddOffice" onclick="openOfficeForm()" style="display:none; height:44px; padding:0 15px; background:var(--accent-primary); color:white; border:none; border-radius:10px; cursor:pointer;">新增單位</button>
+            </div>
+            <div id="searchResult" style="background:#f8fafc; padding:15px; border-radius:12px; height:350px; overflow-y:auto; border:1px solid #e2e8f0;"></div>
+            <button class="close-modal" onclick="closeAddressModal()">關閉</button>
+        </div>
+    </div>
+
+    <div id="officeFormModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="officeFormTitle">維護服務所資料</div>
+            <input type="hidden" id="ofIdx">
+            <input type="text" id="ofName" class="edit-input" placeholder="單位名稱 (如: 第七區管理處-旗山服務所)">
+            <input type="text" id="ofCode" class="edit-input" placeholder="單位代號 (如: 76)">
+            <textarea id="ofArea" class="edit-input" style="height:80px;" placeholder="轄區範圍 (多個關鍵字可用逗號隔開)"></textarea>
+            <input type="text" id="ofPhone" class="edit-input" placeholder="電話">
+            <input type="text" id="ofAddr" class="edit-input" placeholder="地址">
+            <div style="display: flex; gap: 10px;">
+                <button class="close-modal" style="flex:1; background:#2563eb;" onclick="saveOffice()">儲存單位</button>
+                <button id="ofDeleteBtn" class="close-modal" style="flex:1; background:#dc2626; display:none;" onclick="deleteOffice()">刪除單位</button>
+                <button class="close-modal" style="flex:1;" onclick="document.getElementById('officeFormModal').style.display='none'">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="cashModal" class="modal">
+        <div class="modal-content" style="width: 480px;">
+            <div class="modal-header" style="text-align:center;">櫃台現金/刷卡結算</div>
+            <div class="cash-card-split">
+                <div class="cash-card-col">
+                    <label>💰 現金金額</label>
+                    <div id="cash-input-list" class="scroll-list" style="background:#f8fafc;">
+                        <div class="input-row input-row-mini"><label>1</label><input type="number" class="cash-item-input" oninput="calcCashTotal()" onkeydown="handleCashEnter(event)"></div>
+                    </div>
+                    <div onclick="addCashRow()" style="cursor:pointer; color:var(--accent-primary); font-size:11px; margin-top:8px; text-align:center;">+ 新增項</div>
+                </div>
+                <div class="cash-card-col">
+                    <label>💳 刷卡金額</label>
+                    <div id="card-input-list" class="scroll-list" style="background:#eff6ff; border-color:#dbeafe;">
+                        <div class="input-row input-row-mini"><label>1</label><input type="number" class="card-item-input" oninput="calcCashTotal()" onkeydown="handleCardEnter(event)"></div>
+                    </div>
+                    <div onclick="addCardRow()" style="cursor:pointer; color:var(--accent-secondary); font-size:11px; margin-top:8px; text-align:center;">+ 新增項</div>
+                </div>
+            </div>
+            <div style="background:#0f172a; color:#fff; padding:15px; border-radius:12px; margin-top:15px; text-align:right;">
+                <div style="font-size:16px; font-weight:bold; margin-bottom:5px;">現金總額：<span id="cash-subtotal-val" style="color:#fbbf24;">0</span></div>
+                <div style="font-size:16px; font-weight:bold;">刷卡總額：<span id="card-subtotal-val" style="color:#818cf8;">0</span></div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="close-modal" style="flex:1; background:#ef4444;" onclick="resetCash()">清空</button>
+                <button class="close-modal" style="flex:1;" onclick="closeCashModal()">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ MPAS 雙週降雨預測 面板 ══ -->
+    <div id="mpas-panel">
+        <div class="mpas-hdr">
+            <div class="mpas-hdr-info">
+                <span style="font-size:22px;">🌧</span>
+                <div>
+                    <div class="mpas-hdr-title">MPAS 雙週降雨預測</div>
+                    <div class="mpas-hdr-sub">資料來源：NCDR 國家災害防救科技中心</div>
+                </div>
+            </div>
+            <div class="mpas-hdr-btns">
+                <a href="https://watch.ncdr.nat.gov.tw/watch_mpas2weeks" target="_blank">另開新頁 ↗</a>
+                <button class="mpas-back" onclick="closeMpasView()">✕ 返回</button>
+            </div>
+        </div>
+        <iframe id="mpas-iframe" src="about:blank"
+            allow="fullscreen"
+            onload="mpasIframeLoaded(this)"
+            onerror="mpasIframeError()">
+        </iframe>
+        <div id="mpas-fallback">
+            <div class="mpas-fb-icon">🌧</div>
+            <div class="mpas-fb-title">MPAS 雙週降雨預測</div>
+            <div class="mpas-fb-desc">此頁面受安全政策限制，無法直接內嵌顯示。<br>請點擊下方按鈕在新分頁開啟完整互動頁面。</div>
+            <a class="mpas-fb-btn" href="https://watch.ncdr.nat.gov.tw/watch_mpas2weeks" target="_blank">
+                🌐 開啟 NCDR MPAS 雙週降雨預測
+            </a>
+        </div>
+    </div>
+
+    <!-- ══ 全年行政機關行事曆 面板 ══ -->
+    <div id="cal-panel">
+        <div class="mpas-hdr">
+            <div class="mpas-hdr-info">
+                <span style="font-size:22px;">📅</span>
+                <div>
+                    <div class="mpas-hdr-title">行政機關行事曆</div>
+                    <div class="mpas-hdr-sub">資料來源：行政院人事行政總處 TaiwanCalendar</div>
+                </div>
+            </div>
+            <div class="mpas-hdr-btns">
+                <a href="https://www.dgpa.gov.tw/informationlist?uid=30" target="_blank">人事總處 ↗</a>
+                <button class="mpas-back" onclick="closeAllPanels()">✕ 返回</button>
+            </div>
+        </div>
+        <div id="cal-full-grid" class="cal-full-grid"></div>
+    </div>
+
+    <!-- ══ 中間結帳計算 面板 ══ -->
+    <div id="czr-panel">
+        <div class="mpas-hdr" style="flex-wrap:wrap;row-gap:8px;">
+            <div class="mpas-hdr-info">
+                <span style="font-size:22px;">🧾</span>
+                <div>
+                    <div class="mpas-hdr-title">中結計算</div>
+                    <div class="mpas-hdr-sub">依新水費計算程式327 中結公式</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="wc-tab-btn active" data-czr="普通4中結" onclick="setCzrMode('普通4中結')">普通·隔月中結</button>
+                <button class="wc-tab-btn" data-czr="普通2中結" onclick="setCzrMode('普通2中結')">普通·每月中結</button>
+                <button class="wc-tab-btn" data-czr="臨時中結" onclick="setCzrMode('臨時中結')">臨時中結 ×1.5</button>
+            </div>
+            <div class="mpas-hdr-btns">
+                <button onclick="exportCzrXLS()" style="padding:6px 14px;background:linear-gradient(135deg,#059669,#10b981);color:white;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;">📥 匯出</button>
+                <button class="mpas-back" onclick="closeAllPanels()">✕ 返回</button>
+            </div>
+        </div>
+        <div class="czr-body">
+            <!-- 左：輸入 -->
+            <div class="czr-inputs">
+                <div class="wc-section-hdr">輸入參數</div>
+                <div class="wc-input-row"><label>口徑(mm)</label>
+                    <select id="czr-dia" onchange="doCzrCalc()">
+                        <option value="13">13</option><option value="20">20</option>
+                        <option value="25" selected>25</option><option value="40">40</option>
+                        <option value="50">50</option><option value="75">75</option>
+                        <option value="100">100</option><option value="150">150</option>
+                        <option value="200">200</option><option value="250">250</option>
+                        <option value="300">300</option>
+                    </select>
+                </div>
+                <div class="wc-input-row"><label>清規費率</label>
+                    <select id="czr-cc" onchange="doCzrCalc()">
+                        <option value="0">0（無徵收）</option>
+                        <option value="3.7" selected>3.7元</option>
+                        <option value="4">4.0元</option>
+                    </select>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+                    <div>
+                        <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:4px;">徵收RP</div>
+                        <select id="czr-rp" onchange="doCzrCalc()" style="width:100%;padding:7px 6px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:12px;background:white;">
+                            <option value="1" selected>✅ 徵收</option><option value="0">— 不徵</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:4px;">優惠RF</div>
+                        <select id="czr-rf" onchange="doCzrCalc()" style="width:100%;padding:7px 6px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:12px;background:white;">
+                            <option value="0" selected>— 無優惠</option><option value="1">✅ 有優惠</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="wc-input-row"><label>電子帳單</label>
+                    <select id="czr-ebill" onchange="doCzrCalc()">
+                        <option value="0" selected>0 無訂閱</option>
+                        <option value="1">1 有訂閱代繳</option>
+                        <option value="2">2 有訂閱無代繳</option>
+                    </select>
+                </div>
+                <div class="wc-input-row"><label>實用水量</label>
+                    <input type="number" id="czr-actual" value="" min="0" oninput="doCzrCalc()" placeholder="度數" style="text-align:right;font-weight:700;">
+                </div>
+                <div class="wc-input-row"><label>分攤度數</label>
+                    <input type="number" id="czr-shared" value="" min="0" oninput="doCzrCalc()" placeholder="0" style="text-align:right;">
+                </div>
+                <div class="wc-input-row"><label>遲延費</label>
+                    <input type="number" id="czr-late" value="" min="0" oninput="doCzrCalc()" placeholder="0" style="text-align:right;">
+                </div>
+                <hr style="border:none;border-top:1px dashed #e2e8f0;margin:10px 0;">
+                <div style="font-size:11px;font-weight:700;color:#f97316;margin-bottom:8px;">▼ 中結專用：天數設定</div>
+
+                <div class="wc-input-row"><label>實用天數</label>
+                    <input type="number" id="czr-adays" value="" min="1" oninput="doCzrCalc()" placeholder="實際使用天數" style="text-align:right;font-weight:700;color:#c2410c;">
+                </div>
+                <div class="wc-input-row"><label>計費天數</label>
+                    <input type="number" id="czr-bdays" value="60" min="1" oninput="doCzrCalc()" placeholder="60 or 30" style="text-align:right;">
+                </div>
+                <div style="background:var(--accent-primary);color:white;border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+                    <span style="font-size:13px;font-weight:600;">度數合計</span>
+                    <span id="czr-r-degrees" style="font-size:20px;font-weight:800;font-family:'Consolas',monospace;">0</span>
+                </div>
+                <div style="background:#f97316;color:white;border-radius:10px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+                    <span style="font-size:12px;font-weight:600;">期別（每15天1期）</span>
+                    <span id="czr-r-period" style="font-size:18px;font-weight:800;font-family:'Consolas',monospace;">—</span>
+                </div>
+                <div class="czr-ratio-badge" style="margin-top:4px;">
+                    <span style="font-size:13px;font-weight:600;">基本費天數比</span>
+                    <span id="czr-r-ratio" style="font-size:16px;font-weight:800;font-family:'Consolas',monospace;">—</span>
+                </div>
+                <div id="czr-tier-hint" style="margin-top:8px;font-size:11px;color:#94a3b8;text-align:center;min-height:16px;"></div>
+            </div>
+            <!-- 右：結果 -->
+            <div class="czr-outputs">
+                <div class="wc-section-hdr">基本費（含天數比例）</div>
+                <div class="wc-2col">
+                    <div class="wc-result-box"><span class="wc-lbl">口徑基本費</span><span id="czr-r-fullbasic" class="wc-val">0</span></div>
+                    <div class="wc-result-box orange"><span class="wc-lbl">比例基本費</span><span id="czr-r-basicfee" class="wc-val">0</span></div>
+                </div>
+                <div class="wc-2col">
+                    <div class="wc-result-box"><span class="wc-lbl">用水費</span><span id="czr-r-waterfee" class="wc-val">0</span></div>
+                    <div id="czr-adj-section" style="display:none;flex:1;">
+                        <div class="wc-result-box orange" style="width:100%;">
+                            <span id="czr-adj-label" class="wc-lbl">加計後</span>
+                            <span id="czr-r-adjval" class="wc-val">0</span>
+                        </div>
+                    </div>
+                </div>
+                <hr style="border:none;border-top:1px solid #e2e8f0;margin:8px 0;">
+                <div class="wc-section-hdr">水費項目</div>
+                <div class="wc-result-box" style="margin-bottom:4px;">
+                    <span class="wc-lbl">應收水費 (WF)</span>
+                    <span id="czr-r-wf" class="wc-val" style="font-size:17px;color:#1d4ed8;">0</span>
+                </div>
+                <div class="wc-result-box green" style="margin-bottom:4px;">
+                    <span class="wc-lbl" style="font-size:11px;">↳ 保護區優惠RF（計入TX）</span>
+                    <span id="czr-r-rf-tx" class="wc-val" style="font-size:13px;">0</span>
+                </div>
+                <div class="wc-result-box" style="margin-bottom:4px;">
+                    <span class="wc-lbl">營業稅 (TX)</span>
+                    <span id="czr-r-tx" class="wc-val">0</span>
+                </div>
+                <div class="wc-2col">
+                    <div class="wc-result-box"><span class="wc-lbl">電子帳單</span><span id="czr-r-ebill" class="wc-val" style="color:#6366f1;">0</span></div>
+                    <div class="wc-result-box"><span class="wc-lbl">遲延費</span><span id="czr-r-late" class="wc-val" style="color:#dc2626;">0</span></div>
+                </div>
+                <div class="wc-subtotal-bar"><span class="wc-sub-label">水費小計</span><span id="czr-r-sub1" class="wc-sub-val">0</span></div>
+                <div class="wc-section-hdr">代徵費用</div>
+                <div class="wc-2col">
+                    <div class="wc-result-box"><span class="wc-lbl">清潔費 (CC)</span><span id="czr-r-cc" class="wc-val">0</span></div>
+                    <div class="wc-result-box"><span class="wc-lbl">保育費 (RP)</span><span id="czr-r-rp" class="wc-val">0</span></div>
+                </div>
+                <div class="wc-result-box green" style="margin-bottom:4px;">
+                    <span class="wc-lbl">保護區優惠 (RF)</span>
+                    <span id="czr-r-rf" class="wc-val" style="color:#15803d;">0</span>
+                </div>
+                <div class="wc-subtotal-bar purple"><span class="wc-sub-label">代徵小計</span><span id="czr-r-sub2" class="wc-sub-val">0</span></div>
+                <div class="wc-grand-total">
+                    <div><div class="wc-gt-label">★ 應繳合計</div><div class="wc-gt-sub">水費小計 ＋ 代徵小計</div></div>
+                    <div id="czr-r-total" class="wc-gt-val">0</div>
+                </div>
+                <div style="margin-top:10px;font-size:11px;color:#94a3b8;line-height:1.7;padding:8px;background:white;border-radius:8px;border:1px solid #f1f5f9;">
+                    <b style="color:#64748b;">中結計算說明：</b>
+                    比例基本費＝口徑基本費×(實用天數÷計費天數)　用水費依實際度數計算（不按比例）<br>
+                    臨時中結：比例基本費及用水費均×1.5　RP/RF依原始用水費計算
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <aside class="calc-sidebar">
+        <!-- 保存下載 -->
+        <div style="padding:10px 10px 0;flex-shrink:0;">
+            <button id="save-dl-btn" onclick="saveDownload()"
+                style="width:100%;padding:10px;border:none;border-radius:10px;cursor:pointer;
+                       background:linear-gradient(135deg,#1e40af,#7c3aed);color:white;
+                       font-size:12px;font-weight:700;display:flex;align-items:center;
+                       justify-content:center;gap:6px;transition:all .2s;">
+                💾 保存下載
+            </button>
+        </div>
+        <!-- 佈告欄 -->
+        <div class="wb-wrap" style="color:#f1f5f9;">
+            <div class="wb-hdr">
+                <span class="wb-hdr-ttl">📋 佈告欄</span>
+                <span id="wb-status" class="wb-status" style="background:#fef3c7;color:#92400e;">⏳</span>
+            </div>
+            <div class="wb-cfg">
+                <div style="font-size:9px;color:#64748b;margin-bottom:3px;">佈告欄ID（同辦公室設相同）</div>
+                <input id="wb-bid-in" class="wb-in" style="width:100%;" placeholder="water-board-001"
+                       onchange="WB.changeBid(this.value)">
+            </div>
+            <div id="wb-pin-area" class="wb-pin-area">
+                <div class="wb-pin-lbl">📌 置頂訊息</div>
+                <div id="wb-pin-txt" class="wb-pin-txt"></div>
+                <button onclick="WB.unpin()" class="wb-mbtn" style="margin-top:4px;">取消置頂</button>
+            </div>
+            <div id="wb-feed" class="wb-feed">
+                <div style="text-align:center;color:#94a3b8;font-size:11px;padding:20px;">尚無訊息</div>
+            </div>
+            <div class="wb-inp-area">
+                <div class="wb-row">
+                    <input id="wb-uid-in" class="wb-in" placeholder="發言ID" style="width:80px;flex:0 0 80px;"
+                           oninput="localStorage.setItem('wb-uid',this.value)">
+                    <div id="wb-img-thumb" style="flex:1;font-size:10px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:4px;"></div>
+                </div>
+                <textarea id="wb-msg-in" class="wb-in wb-ta" rows="2"
+                          placeholder="輸入訊息… (Ctrl+Enter 發送)"
+                          onkeydown="if(event.ctrlKey&&event.key==='Enter'){event.preventDefault();WB.send();}"></textarea>
+                <div class="wb-row">
+                    <label class="wb-ibtn" style="cursor:pointer;">📎
+                        <input type="file" id="wb-img-in" accept="image/*" style="display:none;"
+                               onchange="WB.handleImg(this)">
+                    </label>
+                    <button id="wb-clr-img" onclick="WB.clearImg()" class="wb-mbtn" style="display:none;">✕圖</button>
+                    <div style="flex:1;"></div>
+                    <button onclick="WB.send()" class="wb-send">發送</button>
+                </div>
+            </div>
+        </div>
+        <!-- 重設按鈕（保留 initSortable 所需的 calc-sort） -->
+        <div style="display:none;"><div id="calc-sort"></div></div>
+        <button onclick="clearOrderHistory()" style="margin:6px 10px 8px;width:calc(100% - 20px);background:#fbbf24;color:#78350f;border:1px solid #f59e0b;padding:7px;border-radius:8px;cursor:pointer;font-size:11px;font-weight:700;flex-shrink:0;">重設所有按鈕(恢復預設)</button>
+    </aside>
+
+    <script>
+        function openInstructionModal() { document.getElementById('instructionModal').style.display = 'flex'; }
+        function closeInstructionModal() { document.getElementById('instructionModal').style.display = 'none'; }
+
+        const DEFAULT_DATA = {
+            'nav-container': [
+                { id: 'n1', name: '依水號查詢收費', url: 'https://bmaps/BA/BA4110.aspx', },
+                { id: 'n2', name: '依姓名查詢收費', url: 'https://bmaps/BA/BA4120.aspx' },
+                { id: 'n3', name: '依電話查詢收費', url: 'https://bmaps/BA/BA4130.aspx' },
+                { id: 'n4', name: '依地址查詢收費', url: 'https://bmaps/BA/BA4150.aspx' },
+                { id: 'n5', name: '連線他所', url: 'https://bmaps/BA/BAC100.aspx' }
+            ],
+            'nav-special-container': [
+                { id: 'ns1', name: '收工程款', url: 'https://bmaps/BU/BU1700.aspx', bgColor: '#2563eb', textColor: '#ffffff' },
+                { id: 'ns2', name: '收其他費款', url: 'https://bmaps/BA/BA4320.aspx', bgColor: '#10b981', textColor: '#ffffff' },
+                { id: 'ns3', name: '收臨時用水', url: 'https://bmaps/BA/BA4360.aspx', bgColor: '#f59e0b', textColor: '#ffffff' }
+            ],
+            'query-sort': [
+                { id: 'q0', name: '📍 依地址查詢服務所', url: 'javascript:openAddressModal()', bgColor: '#eef2ff', textColor: '#4338ca' },
+                { id: 'q1', name: '抄表資料查詢 (31)', url: 'https://bmaps/CTL2/HCD0011.aspx' },
+                { id: 'q2', name: '繳費資料查詢 (25)', url: 'https://bmaps/CTL2/BQCN4100.aspx?pagenum=25' },
+                { id: 'q7', name: '水號查受理 (42)', url: 'https://bmaps5/CTL2/WR6500.aspx?sn=MjYwNjA4MTAuMy41MC4w' },
+                { id: 'q3', name: '水籍資料查詢', url: 'https://bmaps/CTL2/CTL20100.aspx' },
+                { id: 'q4', name: '年度/受理號碼查新裝', url: 'https://bmaps/BU/BU1G10.aspx' },
+                { id: 'q5', name: '姓名查新裝進度', url: 'https://bmaps/BU/BU1G20.aspx' },
+                { id: 'q6', name: '地址查新裝進度', url: 'https://bmaps/BU/BU1G60.aspx' },
+                { id: 'q8', name: '查2期欠費 (3-1-4-5)', url: 'https://bmaps5/BA/BA1450.aspx' },
+                { id: 'q9', name: '加退水費查詢', url: 'https://bmaps5/HC/HCD0120.aspx' }
+            ],
+            'feature-sort': [
+                { id: 'f1', name: '收欠費 (1-3-b)', url: 'https://bmaps5/BU/BU3C00.aspx' },
+                { id: 'f2', name: '停用 (1-3-3)', url: 'https://bmaps5/BU/BU3230.aspx', subUrl: 'https://www.water.gov.tw/ch/Notice/Detail/7917?nodeId=812' },
+                { id: 'f3', name: '廢止 (1-3-4)', url: 'https://bmaps5/BU/BU3000.aspx', subUrl: 'https://www.water.gov.tw/ch/Notice/Detail/7918?nodeId=812' },
+                { id: 'f4', name: '復用 (1-3-2)', url: 'https://bmaps5/BU/BU3220.aspx', subUrl: 'https://www.water.gov.tw/ch/Notice/Detail/7907?nodeId=812' },
+                { id: 'f5', name: '賠表 (1-3-6)', url: 'https://bmaps5/BU/BU3260.aspx' },
+                { id: 'f6', name: '過戶 (1-3-8)', url: 'https://bmaps5/BU/BU3280.aspx', subUrl: 'https://www.water.gov.tw/ch/Notice/Detail/7919?nodeId=812' },
+                { id: 'f7', name: '種變 (1-3-9)', url: 'https://bmaps5/BU/BU3290.aspx' },
+                { id: 'f8', name: '軍優 (1-3-A)', url: 'https://bmaps5/BU/BU32A0.aspx', subUrl: 'https://www.water.gov.tw/ch/Notice/Detail/7910?nodeId=812' },
+                { id: 'f9', name: '中結 (3-4-3-1)', url: 'https://bmaps2/BA/BA4310.aspx', subUrl: 'https://www.water.gov.tw/ch/Notice/Detail/7909?nodeId=812' },
+                { id: 'f10', name: '毀損/竊水收費 (3-4-2-2)', url: 'https://bmaps/BA/BA4220.aspx' }
+            ],
+            'receipt-sort': [
+                { id: 'r1', name: '電話異動 (2-2-5)', url: 'https://bmaps/BW/BWTELF.aspx', subUrl: 'https://www.water.gov.tw/ch/Notice/Detail/56925?nodeId=812' },
+                { id: 'r2', name: '通訊地址異動 (1-4-A)', url: 'https://bmaps5/BU/BU3B00.aspx', subUrl: 'https://www.water.gov.tw/ch/Notice/Detail/7920?nodeId=812' },
+                { id: 'r3', name: '水籍異動 (2-1-1)', url: 'https://bmaps5/BW/BWUN1200.aspx' },
+                { id: 'r4', name: '補開收據', url: 'https://bmaps2/BA/BA5C00.aspx' },
+                { id: 'r5', name: '補載具', url: 'https://bmaps/BA/BA7F00.aspx', subUrl: 'https://www.water.gov.tw/ch/ServerFile/Get/63a26fac-39b6-4ff4-a776-7c4665ae8176?nodeId=821' },
+                { id: 'r6', name: '補繳費證明 (1-1-J)', url: 'https://www.water.gov.tw/ch/ServerFile/Get/63a26fac-39b6-4ff4-a776-7c4665ae8176?nodeId=821', subUrl: 'https://www.water.gov.tw/ch/Notice/Detail/7915?nodeId=812' },
+                { id: 'r7', name: '補發各項證明 (2-F)', url: 'https://bmaps2/BW/BWCNF000.aspx', subUrl: 'https://www.water.gov.tw/ch/Notice/Detail/7916?nodeId=812' }
+            ],
+            'meter-sort': [
+                { id: 'm1', name: '查歷史分攤 (4-27-7)', url: 'https://bmaps5/HC/HCR0277.aspx' },
+                { id: 'm2', name: '查有無虛總 (4-1-7)', url: 'https://bmaps5/HC/HCR0017.aspx' },
+                { id: 'm3', name: '查工作區水號 (4-1-3-1)', url: 'https://bmaps5/HC/HCD0013.aspx' },
+                { id: 'm4', name: '抄表資料更動 (4-6)', url: 'https://bmaps5/HC/HCD0060.aspx' },
+                { id: 'm5', name: '表位註記 (4-9)', url: 'https://bmaps5/HC/HCD0090.aspx' }
+            ],
+            'important-sort': [
+                { id: 'i1', name: '1910客服系統', url: 'https://10.100.24.15/csclogin.aspx', bgColor: '#fff7ed', textColor: '#c2410c' },
+                { id: 'i2', name: '網路E櫃台', url: 'https://sys.water.gov.tw/Login/', bgColor: '#fff7ed', textColor: '#c2410c' },
+                { id: 'i3', name: '停水查詢', url: 'https://web.water.gov.tw/wateroff', bgColor: '#fff7ed', textColor: '#c2410c' },
+                { id: 'i4', name: '水籍無紙化', url: 'https://tdigi.water.gov.tw/openid/account/login', bgColor: '#fff7ed', textColor: '#c2410c' },
+                { id: 'i5', name: '圖資系統', url: 'http://10.7.1.46/ADlogin/login.aspx?Zone=07&System=wgis', bgColor: '#fff7ed', textColor: '#c2410c' },
+                { id: 'i6', name: '全區監測系統', url: 'https://10.100.104.129/twdum/loginAD.jsp', bgColor: '#fff7ed', textColor: '#c2410c' },
+                { id: 'i-wbs',  name: '水單系統',  url: 'https://wbs.water.gov.tw:8443/twc-cas/login?service=https%3A%2F%2Fwbs.water.gov.tw%3A8443%2Ftwc-portal%2Fspring%2Fj_spring_cas_security_check', bgColor: '#fff7ed', textColor: '#c2410c' },
+                { id: 'i-hr',   name: '人事系統',  url: 'https://hrap5.water.gov.tw/hrm/hrm/login.aspx?rid=20260608151510571010990006639682698116260305310146213422', bgColor: '#fff7ed', textColor: '#c2410c' },
+                { id: 'i-edoc', name: '公文系統',  url: 'https://edoc.water.gov.tw/Login', bgColor: '#fff7ed', textColor: '#c2410c' },
+                { id: 'i-mail', name: '公司信箱',  url: 'https://mail.water.gov.tw/view/login', bgColor: '#fff7ed', textColor: '#c2410c' }
+            ],
+            'qa-sort': [
+                { id: 'qa1', name: '自動讀表 Q&A', url: 'https://www.water.gov.tw/ch/ServerFile/Get/1216eb81-3bca-427d-9b94-8988e67a8998?nodeId=812', bgColor: '#f0fdf4', textColor: '#15803d' },
+                { id: 'qa2', name: '雲端發票 Q&A', url: 'https://www.water.gov.tw/einvoice/FAQ?nodeId=4623', bgColor: '#f0fdf4', textColor: '#15803d' },
+                { id: 'qa3', name: '新裝統一收費 Q&A', url: 'https://www.water.gov.tw/dist13/ServerFile/Get/7ef40eb1-9c37-4172-9b15-65b34077866a?nodeId=7686', bgColor: '#f0fdf4', textColor: '#15803d' }
+            ],
+            'calc-sort': [
+                { id: 'calc-water', name: '💧 水費試算', url: 'https://www.water.gov.tw/ch/EQuery/WaterFeeTrail?nodeId=754' }
+            ]
+        };
+
+         const DEFAULT_OFFICES = [
+            { "name": "第一區管理處-基隆服務所", "code": "11", "area": "基隆市全區：中正區、信義區、仁愛區、暖暖區、七堵區、安樂區、中山區。", "phone": "(02)24252103", "addr": "基隆市中正區中正路106號" },
+            { "name": "第一區管理處-淡水營運所", "code": "1B", "area": "新北市淡水、三芝、石門區：淡水區全區（但蕃薯里、中和里未供水）。", "phone": "(02)26212267", "addr": "新北市淡水區淡金路一段497號" },
+            { "name": "第一區管理處-瑞芳營運所", "code": "1C", "area": "新北市瑞芳區：全區。", "phone": "(02)24972006", "addr": "新北市瑞芳區三爪子坑路13巷5號" },
+            { "name": "第一區管理處-汐止營運所", "code": "1D", "area": "新北市汐止區：全區。", "phone": "(02)86478218", "addr": "新北市汐止區長興街一段100號" },
+            { "name": "第一區管理處-萬里金山營營所", "code": "1E", "area": "新北市萬里、金山區：金山區全區、萬里區全區（但雙興村、溪底村未供水）。", "phone": "(02)24922415", "addr": "新北市萬里區瑪鍊路54巷20號" },
+            { "name": "第一區管理處-文山營運所", "code": "1F", "area": "文山轄區（深坑、石碇、坪林、平溪、烏來）：深坑、石碇、坪林、平溪、烏來區（排除：烏來新烏路一段至三段屬北市水處）。", "phone": "(02)26631096", "addr": "新北市石碇區雙溪口80-1號" },
+            { "name": "第一區管理處-貢寮雙溪營運所", "code": "1G", "area": "新北市貢寮、雙溪區：兩區內所有村落全數管轄。", "phone": "(02)24941820", "addr": "新北市貢寮區下雙溪街20號" },
+            { "name": "第二區管理處-桃園服務所", "code": "22", "area": "桃園、八德、蘆竹全區；龜山區：大坑村大坑路一段、南上村、南美村、山德村山鶯路1巷~3巷及2~100號。", "phone": "(03)3346128", "addr": "桃園市桃園區中山路291號" },
+            { "name": "第二區管理處-中壢服務所", "code": "23", "area": "中壢全區；平鎮（23里）；桃園（龍岡里龍山/龍門街）；八德（宵裡/白鷺/龍友里部分）；觀音（崙坪1-9/13-25鄰、上大3-14鄰、富源里）；大園（橫峰里高鐵重劃區）；楊梅（新榮里、高雙里雙榮路、高榮里）。", "phone": "(03)4251506", "addr": "桃園市平鎮區延平路一段26號" },
+            { "name": "第二區管理處-楊梅服務所", "code": "24", "area": "楊梅（不含雙榮里）、新屋全區；平鎮（山峰、平安、平南、平鎮、宋屋、金星、南勢、高雙、莊敬、湧光、湧豐、福林、鎮興、廣仁里）。", "phone": "(03)4789261", "addr": "桃園市楊梅區楊新路18巷2號" },
+            { "name": "第二區管理處-龜山服務所", "code": "25", "area": "龜山大部分（精忠、陸光等里及大坑路二/三段，不含山鶯路監獄區）；桃園區（成功里壽山路以北等部分）；泰山區（大科里部分、南林路、壽山路190-194號）。", "phone": "(03)3294999", "addr": "桃園市龜山區光峰路2號" },
+            { "name": "第二區管理處-林口服務所", "code": "2C", "area": "新北市林口區：東林、林口、西林、菁湖、中湖、湖北、湖南、南勢、仁愛、麗林、東勢、麗園、頂福、下福、嘉寶、瑞平、太平里。", "phone": "(02)26031880", "addr": "新北市林口區佳林路40號" },
+            { "name": "第二區管理處-大溪服務所", "code": "2D", "area": "大溪、龍潭、復興區：大溪區（27里）、龍潭區（22里，如中正、中山里等）、復興區全區。", "phone": "(03)4711836", "addr": "桃園市龍潭區佳安村文化路209號" },
+            { "name": "第二區管理處-大園服務所", "code": "2G", "area": "大園區（不含高鐵重劃區）、觀音區（23個指定里）、蘆竹區（新莊里中油街）。", "phone": "(03)3862156", "addr": "桃園市大園區忠孝一街10號" },
+            { "name": "第三區管理處-新竹服務所", "code": "31", "area": "新竹市全區；寶山鄉（不含華城社區）；竹東鎮（員山、柯湖里、頭重里工研路往新竹方向）。", "phone": "(03)5714321", "addr": "新竹市東區博愛街1號" },
+            { "name": "第三區管理處-竹東營運所", "code": "3A", "area": "竹東、北埔、峨眉、五峰、橫山、尖石全區；寶山鄉（華城社區）；竹東鎮（頭重里工研路往竹東方向）。", "phone": "(03)5963356", "addr": "新竹縣竹東鎮長安路123號" },
+            { "name": "第三區管理處-苗栗營運所", "code": "3B", "area": "苗栗、公館、大湖、泰安、頭屋全區；造橋鄉（大西、大龍、錦水）；後龍鎮（中和、南港、福寧里屬他所）。", "phone": "(037)320334", "addr": "苗栗縣苗栗市水源路80號" },
+            { "name": "第三區管理處-竹南頭份營運所", "code": "3C", "area": "竹南、頭份、三灣全區；造橋鄉（造橋等6村）；南庄鄉（獅山等7村）；後龍鎮（校椅里小部分）。", "phone": "(037)623500", "addr": "苗栗縣頭份市民族路522號" },
+            { "name": "第三區管理處-通霄銅鑼營運所", "code": "3E", "area": "銅鑼、三義、西湖、苑裡、通霄全區；後龍鎮（南港里、中和里、福寧里）。", "phone": "(037)986206", "addr": "苗栗縣銅鑼鄉朝陽村朝西68號" },
+            { "name": "第三區管理處-湖口營運所", "code": "3F", "area": "新竹縣湖口、新豐鄉：全區。", "phone": "(03)5981603", "addr": "新竹縣湖口鄉仁興路3號" },
+            { "name": "第三區管理處-竹北營運所", "code": "3H", "area": "竹北、新埔、關西、芎林：全區。", "phone": "(03)5516814", "addr": "新竹縣竹北市縣政五街188號" },
+            { "name": "第四區管理處-台中服務所", "code": "41", "area": "台中市中、東、西、南、北區全區；西屯（不含台灣大道四段部分）；南屯/北屯/潭子/大雅部分區域。", "phone": "(04)22542191", "addr": "台中市南屯區大業路605號" },
+            { "name": "第四區管理處-大里服務所", "code": "47", "area": "台中市大里區、太平區：全區。", "phone": "(04)24821831", "addr": "臺中市大里區至聖路64號" },
+            { "name": "第四區管理處-南投營運所", "code": "4B", "area": "南投市（24里）、中寮鄉（11村）、名間鄉全區。", "phone": "(049)2222635", "addr": "南投市彰南路一段550號" },
+            { "name": "第四區管理處-竹山營運所", "code": "4C", "area": "鹿谷鄉全區；竹山鎮（排除：中央里、富州里、社寮里）。", "phone": "(049)2642074", "addr": "南投縣竹山鎮大明路356號" },
+            { "name": "第四區管理處-埔里營運所", "code": "4D", "area": "南投縣埔里、魚池、國姓、仁愛：全區。", "phone": "(049)2915176", "addr": "南投縣埔里鎮大城路9號" },
+            { "name": "第四區管理處-霧峰營運所", "code": "4E", "area": "台中市霧峰區：全區。", "phone": "(04)23393138", "addr": "臺中市霧峰區德泰街70巷5號" },
+            { "name": "第四區管理處-豐原服務所", "code": "4F", "area": "豐原、后里全區；潭子（16里）、神岡（8里）；石岡/大雅/北屯/西屯部分區域。", "phone": "(04)25269895", "addr": "臺中市豐原區南陽路298巷15號" },
+            { "name": "第四區管理處-東勢營運所", "code": "4G", "area": "東勢、新社、卓蘭全區；石岡區（除部分里）、三義鯉魚潭村、北屯民德里。", "phone": "(04)25874316", "addr": "臺中市東勢區正一街8號" },
+            { "name": "第四區管理處-水里營運所", "code": "4H", "area": "集集、信義全區；水里（除新興村）、竹山（中央/社寮/富州）、名間/中寮部分鄰里。", "phone": "(049)2762076", "addr": "南投縣集集鎮民權路430號" },
+            { "name": "第五區管理處-嘉義服務所", "code": "51", "area": "嘉義市、水上鄉全區；中埔鄉（和美、和睦、和興、富收村之富和路/興化廍）。", "phone": "(05)2252670", "addr": "嘉義市民權路293號" },
+            { "name": "第五區管理處-朴子服務所", "code": "5B", "area": "朴子、六腳全區；太保（東勢/安仁/田尾）、布袋（樹林里5-9鄰）、鹿草（豐稠村6-10鄰）。", "phone": "(05)3700625", "addr": "嘉義縣朴子市文明路28號" },
+            { "name": "第五區管理處-義竹服務所", "code": "5C", "area": "義竹、東石全區；鹿草鄉（除豐稠6-10鄰）、布袋鎮（除樹林5-9鄰）。", "phone": "(05)3414045", "addr": "嘉義縣義竹鄉傳芳村475-2號" },
+            { "name": "第五區管理處-北港營運所", "code": "5E", "area": "北港、水林全區；元長/口湖營運部分區域；四湖鄉（溪底村）。", "phone": "(05)7832564", "addr": "雲林縣北港鎮文仁路152號" },
+            { "name": "第五區管理處-斗南服務所", "code": "5F", "area": "斗南、大埤全區；斗六（江厝里新厝路）、虎尾（平和里平和路、興南里竹圍路）。", "phone": "(05)5972144", "addr": "雲林縣斗南鎮中山路172號" },
+            { "name": "第五區管理處-台西營運所", "code": "5G", "area": "台西、麥寮全區；口湖（下崙/崙中/崙東）、東勢（程海村）、四湖（除溪底村部分）。", "phone": "(05)6982250", "addr": "雲林縣台西鄉民權路7號" },
+            { "name": "第五區管理處-斗六服務所", "code": "5H", "area": "斗六、林內全區；莿桐（埔尾/五華/六合）、斗南（東明里部分）、古坑（棋盤村）。", "phone": "(05)5322362", "addr": "雲林縣斗六市成功路293號" },
+            { "name": "第五區管理處-西螺服務所", "code": "5J", "area": "崙背、二崙、西螺全區；虎尾（墾地/芳草/惠來部分）、土庫（新庄里）、莿桐（除五華/六合）。", "phone": "(05)5869165", "addr": "雲林縣西螺鎮光復東路100號" },
+            { "name": "第五區管理處-古坑營運所", "code": "5K", "area": "古坑、梅山全區；斗六/斗南部分里；大林鎮（過溪里、大美里指定區域）。", "phone": "(05)5824950", "addr": "雲林縣古坑鄉朝陽村中山路270號" },
+            { "name": "第五區管理處-虎尾服務所", "code": "5M", "area": "雲林虎尾、斗南、褒忠、東勢、台西、元長、土庫（部分）及指定的墾地/芳草等區域。", "phone": "(05)6322047", "addr": "雲林縣虎尾鎮明正路21號" },
+            { "name": "第五區管理處-新港營運所", "code": "5N", "area": "新港、民雄、太保、溪口（部分）：全區指定鄰里。", "phone": "(05)3746674", "addr": "嘉義縣新港鄉中山路165號" },
+            { "name": "第五區管理處-竹崎營運所", "code": "5X", "area": "竹崎、大埔、番路、阿里山、中埔、民雄（部分）：全區指定鄰里。", "phone": "(05)2614332", "addr": "嘉義縣竹崎鄉龍山村義崎3-2號" },
+            { "name": "第五區管理處-民雄營運所", "code": "5Y", "area": "民雄、大林、溪口（部分）、嘉義市忠孝路段：全區指定鄰里。", "phone": "(05)2262806", "addr": "嘉義縣民雄鄉安和路393號" },
+            { "name": "第六區管理處-台南服務所", "code": "60", "area": "台南市東、中西、南、北、安平、安南區：全區。", "phone": "(06)2370021", "addr": "台南市北區開元路67號" },
+            { "name": "第六區管理處-新市服務所", "code": "63", "area": "台南市新市、新化、左鎮、善化、安定、大內、山上區：全區。", "phone": "(06)5973437", "addr": "台南市新市區永就里永就55-7號" },
+            { "name": "第六區管理處-歸仁服務所", "code": "65", "area": "台南市歸仁、仁德、關廟、龍崎區：全區。", "phone": "(06)2303756", "addr": "台南市歸仁區中山路二段6號" },
+            { "name": "第六區管理處-白河營運所", "code": "66", "area": "台南市白河、後壁、東山區：全區。", "phone": "(06)6852135", "addr": "台南市白河區外角里庄內15之2號" },
+            { "name": "第六區管理處-佳里服務所", "code": "68", "area": "台南市佳里、西港、七股、將軍、學甲、北門區：全區。", "phone": "(06)7222477", "addr": "台南市佳里區進學路139號" },
+            { "name": "第六區管理處-新營營運所", "code": "6A", "area": "台南市新營、柳營、鹽水區：全區。", "phone": "(06)6322240", "addr": "台南市新營區三民路70號" },
+            { "name": "第六區管理處-玉井營運所", "code": "6B", "area": "台南市玉井、楠西、南化區：全區。", "phone": "(06)5742323", "addr": "台南市玉井區民族路249號" },
+            { "name": "第六區管理處-麻豆服務所", "code": "6C", "area": "台南市麻豆、官田、下營、六甲區：全區。", "phone": "(06)5721165", "addr": "台南市麻豆區興中路211號" },
+            { "name": "第六區管理處-永康服務所", "code": "6H", "area": "台南市永康區：全區。", "phone": "(06)2325714", "addr": "台南市永康區中山南路316巷4號之1" },
+            { "name": "第七區管理處-高雄服務所", "code": "71", "area": "高雄市鹽埕、鼓山、三民、新興、前金、苓雅、前鎮、旗津、小港區；左營區（除莒光/光輝里）。", "phone": "(07)3312292", "addr": "高雄市前鎮區復興三路131號" },
+            { "name": "第七區管理處-鳳山服務所", "code": "74", "area": "高雄市鳳山、林園、大寮、大樹、鳥松區：全區。", "phone": "(07)7424163", "addr": "高雄市鳳山區光復路11號" },
+            { "name": "第七區管理處-路竹服務所", "code": "75", "area": "高雄市路竹、阿蓮、湖內、茄萣、永安全區；田寮區（除崑山部分）。", "phone": "(07)6934819", "addr": "高雄市湖內區中山路一段148號" },
+            { "name": "第七區管理處-岡山服務所", "code": "76", "area": "高雄市岡山、橋頭、燕巢、彌陀、梓官區：全區。", "phone": "(07)6222814", "addr": "高雄市岡山區岡山路450號" },
+            { "name": "第七區管理處-楠梓服務所", "code": "77", "area": "高雄市大社、仁武全區；左營區（莒光、光輝里）；楠梓區（除宏毅/宏榮/宏南里）。", "phone": "(07)3513332", "addr": "高雄市大社區自強街5號" },
+            { "name": "第七區管理處-旗山營運所", "code": "7A", "area": "高雄市旗山、甲仙、杉林、那瑪夏全區；內門（除部分里屬玉井所）、田寮（崑山部分）。", "phone": "(07)6613807", "addr": "高雄市旗山區瑞吉里民權三街22號" },
+            { "name": "第七區管理處-澎湖營運所", "code": "7D", "area": "澎湖縣馬公、湖西、白沙、西嶼、望安、七美：全區。", "phone": "(06)9273840", "addr": "澎湖縣馬公市新生路130號" },
+            { "name": "第七區管理處-美濃營運所", "code": "7K", "area": "高雄市美濃、六龜、桃源、茂林區：全區。", "phone": "(07)6812250", "addr": "高雄市美濃區中正路二段169巷1號" },
+            { "name": "第八區管理處-宜蘭北區服務所", "code": "8A", "area": "宜蘭市、頭城、礁溪、壯圍、員山、三星、大同（主要管轄前五項區域）。", "phone": "(03)9323255", "addr": "宜蘭市復興路一段5號" },
+            { "name": "第八區管理處-宜蘭南區服務所", "code": "8B", "area": "羅東、蘇澳、冬山、五結、南澳、三星、大同（主要管轄前五項區域）。", "phone": "(03)9589176", "addr": "宜蘭縣冬山鄉廣興路63號" },
+            { "name": "第九區管理處-花蓮服務所", "code": "9A", "area": "花蓮市、新城全區；秀林鄉（除文蘭村、銅門村、榕樹）；屬花蓮服務所。", "phone": "(03)8350255", "addr": "花蓮市松園街36號" },
+            { "name": "第九區管理處-吉安壽豐服務所", "code": "9B", "area": "吉安、壽豐全區（除米棧村）；秀林部分（文蘭/銅門/榕樹）、花蓮市中華路指定門牌。", "phone": "(03)8523131", "addr": "花蓮縣吉安鄉稻香路8號" },
+            { "name": "第九區管理處-鳳林營運所", "code": "9D", "area": "鳳林、豐濱全區；壽豐（米棧村）、光復（除大興村）、瑞穗/萬榮部分區域。", "phone": "(03)8762058", "addr": "花蓮縣鳳林鎮中華路25號" },
+            { "name": "第九區管理處-玉里營運所", "code": "9F", "area": "玉里、富里、卓溪、萬榮紅葉村；瑞穗鄉（除富源/富民/富興村）。", "phone": "(03)8882403", "addr": "花蓮縣玉里鎮中華路361號" },
+            { "name": "第十區管理處-台東營運所", "code": "AA", "area": "台東縣台東市、卑南、太麻里、東河、蘭嶼、綠島：全區。", "phone": "(089)322138", "addr": "台東市臨海路一段48號" },
+            { "name": "第十區管理處-池上營運所", "code": "AB", "area": "台東縣關山、池上、海端、鹿野、延平：全區。", "phone": "(089)862625", "addr": "台東縣池上鄉中新街5號" },
+            { "name": "第十區管理處-成功營運所", "code": "AE", "area": "台東縣成功、東河、長濱：全區。", "phone": "(089)851190", "addr": "台東縣成功鎮開封街12號" },
+            { "name": "第十區管理處-太麻里營運所", "code": "AF", "area": "台東縣太麻里、大武、達仁、金峰：全區。", "phone": "(089)782902", "addr": "台東縣太麻里鄉南里街22號" },
+            { "name": "第十一區管理處-彰化服務所", "code": "BA", "area": "彰化市、和美、線西、伸港全區；秀水（馬興/安溪）、花壇（岩竹村）。", "phone": "(04)7254043", "addr": "彰化市公園路二段1號" },
+            { "name": "第十一區管理處-北斗營運所", "code": "BB", "area": "北斗、埤頭、田尾、溪州、永靖部分鄰里（如北斗15里、埤頭14村、田尾19村等）。", "phone": "(04)8882073", "addr": "彰化縣北斗鎮斗中路811號" },
+            { "name": "第十一區管理處-員林營運所", "code": "BD", "area": "員林鎮（指定39個里，含林厝、出水、光明等）；大村鄉（美港、擺塘村）。", "phone": "(04)8320083", "addr": "員林市靜修路74-21號" },
+            { "name": "第十一區管理處-二水營運所", "code": "BE", "area": "二水、田中全區；社頭（20個指定村，如山湖、朝興等）及田尾/永靖部分鄰里。", "phone": "(04)8793277", "addr": "彰化縣二水鄉員集路三段391號" },
+            { "name": "第十一區管理處-鹿港營運所", "code": "BG", "area": "鹿港鎮全區；福興鄉（指定15個村，如二港、福寶、橋頭等）。", "phone": "(04)7772127", "addr": "彰化縣鹿港鎮鹿和路一段184號" },
+            { "name": "第十一區管理處-二林營運所", "code": "BH", "area": "芳苑、大城、竹塘全區；二林鎮（除萬興等6里）、埤頭鄉（中和/竹圍/大湖/庄內）。", "phone": "(04)8960240", "addr": "彰化縣二林鎮儒林路二段100號" },
+            { "name": "第十一區管理處-溪湖營運所", "code": "BM", "area": "溪湖鎮指定13個里（含指定路段）；福興、秀水、埔鹽、永靖、二林、田尾部分。", "phone": "(04)8851778", "addr": "彰化縣溪湖鎮大溪路二段61號" },
+            { "name": "第十一區管理處-花壇營運所", "code": "BN", "area": "芬園、花壇、大村全區；秀水（秀水/陜西/金興/下崙）、埔心（油車/埤霞/埤腳）、彰化市個別住戶。", "phone": "(04)7867044", "addr": "彰化縣花壇鄉花橋街11號" },
+            { "name": "第十二區管理處-板橋服務所", "code": "C1", "area": "板橋區（除溪崑/大觀/滿平路等區域）；中和區指定路段（中山路三段、員山路部分等）。", "phone": "(02)29612196", "addr": "新北市板橋區三民路二段253號" },
+            { "name": "第十二區管理處-新莊服務所", "code": "C3", "area": "新莊、三重（疏洪道以西）部分；龜山區萬壽路一段指定門牌及宏慶街。", "phone": "(02)29966681", "addr": "新北市新莊區思源路32號" },
+            { "name": "第十二區管理處-蘆洲服務所", "code": "C4", "area": "蘆洲、八里全區；五股（成泰路四段指定區域/四維路）；林口（太平/瑞平村）。", "phone": "(02)22821817", "addr": "新北市蘆洲區中原路68號" },
+            { "name": "第十二區管理處-樹林服務所", "code": "C5", "area": "龜山萬壽路一段/指定里鄰；新莊新樹路/樹新路部分；板橋大觀路/溪崑/沙崙街。", "phone": "(02)26812254", "addr": "新北市樹林區武林街6-1號" },
+            { "name": "第十二區管理處-鶯歌服務所", "code": "C6", "area": "鶯歌、三峽全區；樹林區柑園地區與北大重劃區；八德、龜山部分路段。", "phone": "(02)26792224", "addr": "新北市鶯歌區環河路57號" },
+            { "name": "第十二區管理處-泰山營運所", "code": "C7", "area": "泰山區全區（除壽山路單號）；五股、新莊（五股工業區）全區。", "phone": "(02)29097480", "addr": "新北市泰山區泰林路二段347號" },
+            { "name": "第十二區管理處-土城服務所", "code": "CH", "area": "新北市土城區：全區。", "phone": "(02)22655672", "addr": "新北市土城區學享街63號" },
+            { "name": "屏東區管理處-屏東營運所", "code": "D1", "area": "屏東市、萬丹、長治、麟洛、九如、鹽埔、內埔、竹田、瑪家、三地門/霧台永久屋。", "phone": "(08)7220040", "addr": "屏東市林森路6號" },
+            { "name": "屏東區管理處-東港營運所", "code": "D2", "area": "東港、枋寮、新園、佳冬、琉球、林邊全區；枋山/獅子鄉部分區域。", "phone": "(08)8325550", "addr": "屏東縣東港鎮共和街107之2號" },
+            { "name": "屏東區管理處-恆春營運所", "code": "D3", "area": "恆春、車城、滿州、牡丹全區；枋山/獅子鄉指定區域（屬東港所外區域）。", "phone": "(08)8892265", "addr": "屏東縣恆春鎮龙泉路102號" },
+            { "name": "屏東區管理處-高樹營運所", "code": "D4", "area": "屏東縣高樹鄉、三地門鄉、里港鄉、霧台鄉：全區。", "phone": "(08)7962041", "addr": "屏東縣高樹鄉華光路89號" },
+            { "name": "屏東區管理處-潮州營運所", "code": "D5", "area": "潮州、萬巒、新埤、崁頂、南州、泰武、來義、春日：全區。", "phone": "(08)7891691", "addr": "屏東縣潮州鎮四維路509-1號" }
+        ];
+
+        // 優化 1：變更快取鍵名，解決修改原始碼仍讀取舊設定的問題
+        // 優化 2：加入 try-catch 防呆，避免 JSON 解析錯誤導致網頁白畫面
+        let userConfig, offices;
+        try {
+            userConfig = JSON.parse(localStorage.getItem('hsinchu_config')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+        } catch (e) {
+            console.error("快取讀取失敗，還原預設", e);
+            userConfig = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        try {
+            offices = JSON.parse(localStorage.getItem('hsinchu_offices')) || DEFAULT_OFFICES;
+        } catch (e) {
+            offices = DEFAULT_OFFICES;
+        }
+
+        // ── 資料遷移：確保新分類與新項目存在 ──
+        (function migratev2(){
+            var _ver='20260611';
+            var _changed=false;
+            // 新分類：不存在就從 DEFAULT_DATA 補入
+            ['receipt-sort','meter-sort'].forEach(function(k){
+                if(!userConfig[k]){
+                    userConfig[k]=JSON.parse(JSON.stringify(DEFAULT_DATA[k]||[]));
+                    _changed=true;
+                }
+            });
+            // 強制更新 feature-sort（URL 改版）
+            if(localStorage.getItem('hsinchu_data_ver')!==_ver){
+                userConfig['feature-sort']=JSON.parse(JSON.stringify(DEFAULT_DATA['feature-sort']));
+                _changed=true;
+            }
+            // query-sort 新項目
+            var _qmap={'q7':'q2','q8':'q6','q9':null};
+            Object.keys(_qmap).forEach(function(nid){
+                var newItem=DEFAULT_DATA['query-sort'].find(function(i){return i.id===nid;});
+                if(newItem&&!userConfig['query-sort'].find(function(i){return i.id===nid;})){
+                    var afterId=_qmap[nid];
+                    if(afterId){
+                        var ai=userConfig['query-sort'].findIndex(function(i){return i.id===afterId;});
+                        userConfig['query-sort'].splice(ai>=0?ai+1:userConfig['query-sort'].length,0,newItem);
+                    } else {
+                        userConfig['query-sort'].push(newItem);
+                    }
+                    _changed=true;
+                }
+            });
+            // important-sort 新項目
+            ['i-wbs','i-hr','i-edoc','i-mail'].forEach(function(nid){
+                var newItem=DEFAULT_DATA['important-sort'].find(function(i){return i.id===nid;});
+                if(newItem&&!userConfig['important-sort'].find(function(i){return i.id===nid;})){
+                    userConfig['important-sort'].push(newItem);
+                    _changed=true;
+                }
+            });
+            if(_changed){ saveConfig(); }
+            localStorage.setItem('hsinchu_data_ver',_ver);
+        })();
+
+        
+        let isAdmin = false;
+
+        function saveConfig() { localStorage.setItem('hsinchu_config', JSON.stringify(userConfig)); }
+        function saveOffices() { localStorage.setItem('hsinchu_offices', JSON.stringify(offices)); }
+
+        // 優化 3：導入 DocumentFragment 改善 DOM 操作效能
+        function renderAll() {
+            Object.keys(userConfig).forEach(containerId => {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                container.innerHTML = '';
+                const fragment = document.createDocumentFragment();
+                userConfig[containerId].forEach(item => {
+                    const el = createButton(item, containerId);
+                    fragment.appendChild(el);
+                });
+                container.appendChild(fragment);
+            });
+        }
+
+        function createButton(item, containerId) {
+            const isSidebar = containerId.includes('nav');
+            const isQuery = containerId === 'query-sort';
+            const isSpecialNav = containerId === 'nav-special-container';
+            
+            let el;
+            if (item.subUrl) {
+                const div = document.createElement('div');
+                div.className = 'split-btn-container';
+                div.dataset.id = item.id;
+                div.innerHTML = `
+                    <a href="${item.url}" target="_blank" class="btn-feature btn-main" style="background:${item.bgColor||''}; color:${item.textColor||''};">${item.name}</a>
+                    <a href="${item.subUrl}" target="_blank" class="btn-feature btn-sub">說明</a>
+                `;
+                el = div;
+            } else {
+                const a = document.createElement('a');
+                a.href = item.url;
+                if (!item.url.startsWith('javascript')) a.target = "_blank";
+                a.className = isSidebar ? (isSpecialNav ? 'nav-special-item' : 'nav-item') : (isQuery ? 'btn-query' : 'btn-feature');
+                if (item.bgColor) a.style.background = item.bgColor;
+                if (item.textColor) a.style.color = item.textColor;
+                a.textContent = item.name;
+                a.dataset.id = item.id;
+                el = a;
+            }
+
+            el.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                openEditModal(item.id, containerId);
+            });
+            return el;
+        }
+
+        function openEditModal(id, containerId) {
+            const item = userConfig[containerId].find(i => i.id === id);
+            document.getElementById('modalTitle').textContent = "編輯按鈕";
+            document.getElementById('editId').value = id;
+            document.getElementById('editContainer').value = containerId;
+            document.getElementById('editNameInput').value = item.name;
+            document.getElementById('editUrlInput').value = item.url;
+            document.getElementById('editSubUrlInput').value = item.subUrl || '';
+            document.getElementById('editSubUrlInput').style.display = ['feature-sort','receipt-sort'].includes(containerId) ? 'block' : 'none';
+            document.getElementById('subUrlLabel').style.display = ['feature-sort','receipt-sort'].includes(containerId) ? 'block' : 'none';
+            document.getElementById('editBgColor').value = item.bgColor || (containerId==='important-sort'?'#fff7ed':(containerId==='qa-sort'?'#f0fdf4':'#ffffff'));
+            document.getElementById('editTextColor').value = item.textColor || '#334155';
+            document.getElementById('btnDelete').style.display = 'block';
+            document.getElementById('editLinkModal').style.display = 'flex';
+        }
+
+        function openAddModal(containerId) {
+            document.getElementById('modalTitle').textContent = "新增按鈕";
+            document.getElementById('editId').value = "";
+            document.getElementById('editContainer').value = containerId;
+            document.getElementById('editNameInput').value = "";
+            document.getElementById('editUrlInput').value = "";
+            document.getElementById('editSubUrlInput').value = "";
+            document.getElementById('btnDelete').style.display = 'none';
+            document.getElementById('editLinkModal').style.display = 'flex';
+        }
+
+        function saveLinkEdit() {
+            const id = document.getElementById('editId').value;
+            const containerId = document.getElementById('editContainer').value;
+            const name = document.getElementById('editNameInput').value;
+            const url = document.getElementById('editUrlInput').value;
+            const subUrl = document.getElementById('editSubUrlInput').value;
+            const bgColor = document.getElementById('editBgColor').value;
+            const textColor = document.getElementById('editTextColor').value;
+
+            if (id) {
+                const item = userConfig[containerId].find(i => i.id === id);
+                item.name = name; item.url = url; item.subUrl = subUrl; item.bgColor = bgColor; item.textColor = textColor;
+            } else {
+                userConfig[containerId].push({ id: Date.now().toString(), name, url, subUrl, bgColor, textColor });
+            }
+            saveConfig(); renderAll(); closeEditModal();
+        }
+
+        function deleteLink() {
+            const id = document.getElementById('editId').value;
+            const containerId = document.getElementById('editContainer').value;
+            userConfig[containerId] = userConfig[containerId].filter(i => i.id !== id);
+            saveConfig(); renderAll(); closeEditModal();
+        }
+
+        function closeEditModal() { document.getElementById('editLinkModal').style.display = 'none'; }
+
+        function openAddressModal() { 
+            document.getElementById('addressModal').style.display = 'flex'; 
+            document.getElementById('addressInput').value = ''; 
+            document.getElementById('searchResult').innerHTML = ''; 
+        }
+        
+        function closeAddressModal() { 
+            document.getElementById('addressModal').style.display = 'none'; 
+            document.getElementById('addressInput').value = ''; 
+            document.getElementById('searchResult').innerHTML = ''; 
+        }
+        
+        function searchOffice() {
+            const key = document.getElementById('addressInput').value.trim();
+            const res = document.getElementById('searchResult');
+            res.innerHTML = '';
+            
+            if (!key) return;
+
+            const filtered = offices.filter(o => o.name.includes(key) || o.code.includes(key) || o.area.includes(key));
+            filtered.forEach((o, idx) => {
+                const div = document.createElement('div');
+                div.className = 'office-result-card';
+                // 優化 4：修正了無效的 googleusercontent 網址，改為正確的 Google Maps 搜尋格式
+                div.innerHTML = `
+                    <button class="btn-office-edit" onclick="openOfficeForm(${offices.indexOf(o)})" style="display:${isAdmin?'block':'none'}">編輯</button>
+                    <div class="office-title">${o.name} (${o.code})</div>
+                    <div class="office-detail">
+                        <b>轄區：</b>${o.area}<br>
+                        <b>電話：</b>${o.phone}<br>
+                        <b>地址：</b>${o.addr} <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.addr)}" target="_blank" class="map-link">📍地圖</a>
+                    </div>
+                `;
+                res.appendChild(div);
+            });
+        }
+
+        function toggleOfficeAdmin() { isAdmin = !isAdmin; document.getElementById('btnAddOffice').style.display = isAdmin ? 'block' : 'none'; searchOffice(); }
+        
+        function openOfficeForm(idx = null) {
+            const isEdit = idx !== null;
+            document.getElementById('officeFormTitle').textContent = isEdit ? '修改單位資料' : '新增單位資料';
+            document.getElementById('ofIdx').value = isEdit ? idx : '';
+            document.getElementById('ofName').value = isEdit ? offices[idx].name : '';
+            document.getElementById('ofCode').value = isEdit ? offices[idx].code : '';
+            document.getElementById('ofArea').value = isEdit ? offices[idx].area : '';
+            document.getElementById('ofPhone').value = isEdit ? offices[idx].phone : '';
+            document.getElementById('ofAddr').value = isEdit ? offices[idx].addr : '';
+            document.getElementById('ofDeleteBtn').style.display = isEdit ? 'block' : 'none';
+            document.getElementById('officeFormModal').style.display = 'flex';
+        }
+
+        function saveOffice() {
+            const idx = document.getElementById('ofIdx').value;
+            const data = {
+                name: document.getElementById('ofName').value,
+                code: document.getElementById('ofCode').value,
+                area: document.getElementById('ofArea').value,
+                phone: document.getElementById('ofPhone').value,
+                addr: document.getElementById('ofAddr').value
+            };
+            if (idx === '') offices.push(data);
+            else offices[idx] = data;
+            saveOffices(); searchOffice(); document.getElementById('officeFormModal').style.display = 'none';
+        }
+
+        function deleteOffice() {
+            const idx = document.getElementById('ofIdx').value;
+            if(confirm('確定刪除？')) { offices.splice(idx, 1); saveOffices(); searchOffice(); document.getElementById('officeFormModal').style.display = 'none'; }
+        }
+
+        function addRow() {
+            const container = document.getElementById('bill-container');
+            const count = container.querySelectorAll('.input-row').length + 1;
+            const div = document.createElement('div');
+            div.className = 'input-row';
+            div.innerHTML = `<label>帳單 ${count}</label><input type="number" class="bill-input" oninput="doCalc()" onkeydown="handleEnter(event)" placeholder="0">`;
+            container.appendChild(div);
+            div.querySelector('input').focus();
+            document.querySelector('.calc-sidebar').scrollTop = document.querySelector('.calc-sidebar').scrollHeight;
+        }
+
+        function handleEnter(e) { if(e.key === 'Enter') addRow(); }
+
+        function doCalc() {
+            let total = 0;
+            document.querySelectorAll('.bill-input').forEach(i => total += (Number(i.value) || 0));
+            document.getElementById('total-bill').value = total.toLocaleString();
+            const pay = Number(document.getElementById('pay-amount').value) || 0;
+            const change = pay - total;
+            document.getElementById('change-amount').value = (pay > 0) ? change.toLocaleString() : "0";
+        }
+
+        function resetAll() {
+            document.getElementById('bill-container').innerHTML = '<div class="input-row"><label>帳單 1</label><input type="number" class="bill-input" oninput="doCalc()" onkeydown="handleEnter(event)" placeholder="0"></div>';
+            document.getElementById('pay-amount').value = '';
+            doCalc();
+        }
+
+        function openCashModal() { document.getElementById('cashModal').style.display = 'flex'; }
+        function closeCashModal() { document.getElementById('cashModal').style.display = 'none'; }
+        
+        function addCashRow() {
+            const list = document.getElementById('cash-input-list');
+            const d = document.createElement('div'); d.className = 'input-row input-row-mini';
+            d.innerHTML = `<label>${list.children.length+1}</label><input type="number" class="cash-item-input" oninput="calcCashTotal()" onkeydown="handleCashEnter(event)">`;
+            list.appendChild(d); d.querySelector('input').focus(); list.scrollTop = list.scrollHeight;
+        }
+        function addCardRow() {
+            const list = document.getElementById('card-input-list');
+            const d = document.createElement('div'); d.className = 'input-row input-row-mini';
+            d.innerHTML = `<label>${list.children.length+1}</label><input type="number" class="card-item-input" oninput="calcCashTotal()" onkeydown="handleCardEnter(event)">`;
+            list.appendChild(d); d.querySelector('input').focus(); list.scrollTop = list.scrollHeight;
+        }
+        function handleCashEnter(e) { if(e.key === 'Enter') addCashRow(); }
+        function handleCardEnter(e) { if(e.key === 'Enter') addCardRow(); }
+        function calcCashTotal() {
+            let ct = 0; document.querySelectorAll('.cash-item-input').forEach(i => ct += (Number(i.value) || 0));
+            document.getElementById('cash-subtotal-val').textContent = ct.toLocaleString();
+            let crt = 0; document.querySelectorAll('.card-item-input').forEach(i => crt += (Number(i.value) || 0));
+            document.getElementById('card-subtotal-val').textContent = crt.toLocaleString();
+        }
+        function resetCash() {
+            document.getElementById('cash-input-list').innerHTML = '<div class="input-row input-row-mini"><label>1</label><input type="number" class="cash-item-input" oninput="calcCashTotal()" onkeydown="handleCashEnter(event)"></div>';
+            document.getElementById('card-input-list').innerHTML = '<div class="input-row input-row-mini"><label>1</label><input type="number" class="card-item-input" oninput="calcCashTotal()" onkeydown="handleCardEnter(event)"></div>';
+            calcCashTotal();
+        }
+
+        function clearOrderHistory() { 
+            if(confirm('確定要清除所有自定義按鈕並恢復預設嗎？')) { 
+                localStorage.removeItem('hsinchu_config'); 
+                localStorage.removeItem('hsinchu_offices');
+                location.reload(); 
+            } 
+        }
+
+        function initSortable() {
+            ['nav-container', 'nav-special-container', 'query-sort', 'feature-sort', 'receipt-sort', 'meter-sort', 'important-sort', 'qa-sort', 'calc-sort'].forEach(id => {
+                new Sortable(document.getElementById(id), {
+                    animation: 150, ghostClass: 'sortable-ghost',
+                    onEnd: function() {
+                        const newOrder = [];
+                        document.getElementById(id).querySelectorAll('[data-id]').forEach(el => {
+                            const item = userConfig[id].find(i => i.id === el.dataset.id);
+                            if(item) newOrder.push(item);
+                        });
+                        userConfig[id] = newOrder; saveConfig();
+                    }
+                });
+            });
+        }
+
+
+
+
+
+
+        // ===== 佈告欄 (Bulletin Board) =====
+        var WB = {
+            boardId:'',
+            gun:null,
+            msgs:{},
+            pinnedId:null,
+            pendingImg:null,
+            bc:null,
+
+            init:function(){
+                this.boardId = localStorage.getItem('wb-bid')||'water-board-001';
+                var uid = localStorage.getItem('wb-uid')||'';
+                var el;
+                if((el=document.getElementById('wb-bid-in'))) el.value=this.boardId;
+                if((el=document.getElementById('wb-uid-in'))) el.value=uid;
+                this.pinnedId = localStorage.getItem('wb-pinned-'+this.boardId)||null;
+                this.loadLocal();
+                // BroadcastChannel — same-browser real-time
+                if(window.BroadcastChannel){
+                    try{
+                        this.bc=new BroadcastChannel('wb-'+this.boardId);
+                        this.bc.onmessage=function(e){WB.receiveBC(e.data);};
+                    }catch(ex){}
+                }
+                // Dynamically load Gun.js then init
+                var self=this;
+                if(typeof Gun!=='undefined'){
+                    self.initGun();
+                } else {
+                    var _gs=document.createElement('script');
+                    _gs.src='https://cdn.jsdelivr.net/npm/gun/gun.js';
+                    _gs.onload=function(){ if(typeof Gun!=='undefined') self.initGun(); };
+                    _gs.onerror=function(){ self.setStatus('🟡 本機','#fef3c7','#92400e'); };
+                    document.body.appendChild(_gs);
+                }
+            },
+
+            initGun:function(){
+                if(typeof Gun==='undefined'){
+                    this.setStatus('🟡 本機','#fef3c7','#92400e'); return;
+                }
+                try{
+                    this.gun=new Gun({
+                        peers:['https://gun-us.herokuapp.com/gun','https://gun-eu.herokuapp.com/gun'],
+                        localStorage:false
+                    });
+                    var self=this;
+                    var brd=this.gun.get(this.boardId);
+                    brd.get('msgs').map().on(function(data,key){
+                        if(!data||data._del){delete self.msgs[key];}
+                        else{self.msgs[key]=data;}
+                        self.render();
+                    });
+                    brd.get('pinned').on(function(data){
+                        if(data&&data.id!==undefined){self.pinnedId=data.id||null;}
+                        self.renderPinned();
+                    });
+                    this.setStatus('🟢 連線','#dcfce7','#166534');
+                }catch(e){
+                    this.setStatus('🟡 本機','#fef3c7','#92400e');
+                }
+            },
+
+            setStatus:function(t,bg,c){
+                var el=document.getElementById('wb-status');
+                if(el){el.textContent=t;el.style.background=bg;el.style.color=c;}
+            },
+
+            loadLocal:function(){
+                try{this.msgs=JSON.parse(localStorage.getItem('wb-msgs-'+this.boardId)||'{}');}
+                catch(e){this.msgs={};}
+                this.render();
+            },
+
+            saveLocal:function(){
+                var ks=Object.keys(this.msgs).sort(function(a,b){
+                    return (WB.msgs[a]&&WB.msgs[a].ts||0)-(WB.msgs[b]&&WB.msgs[b].ts||0);
+                });
+                if(ks.length>150){ks.slice(0,ks.length-150).forEach(function(k){delete WB.msgs[k];});}
+                try{localStorage.setItem('wb-msgs-'+this.boardId,JSON.stringify(this.msgs));}catch(e){}
+            },
+
+            send:function(){
+                var uid=(document.getElementById('wb-uid-in').value||'').trim();
+                var txt=(document.getElementById('wb-msg-in').value||'').trim();
+                var img=this.pendingImg;
+                if(!uid){alert('請輸入發言ID');document.getElementById('wb-uid-in').focus();return;}
+                if(!txt&&!img)return;
+                localStorage.setItem('wb-uid',uid);
+                var key='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+                var msg={uid:uid,txt:txt,img:img||'',ts:Date.now()};
+                this.msgs[key]=msg;
+                this.saveLocal();
+                this.render();
+                if(this.bc){try{this.bc.postMessage({key:key,msg:msg});}catch(e){}}
+                if(this.gun){
+                    try{this.gun.get(this.boardId).get('msgs').get(key).put(msg);}catch(e){}
+                }
+                document.getElementById('wb-msg-in').value='';
+                this.clearImg();
+            },
+
+            receiveBC:function(data){
+                if(data&&data.key&&data.msg){
+                    this.msgs[data.key]=data.msg;
+                    this.saveLocal();
+                    this.render();
+                }
+            },
+
+            pin:function(key){
+                localStorage.setItem('wb-pinned-'+this.boardId,key);
+                this.pinnedId=key;
+                this.renderPinned();
+                if(this.gun){try{this.gun.get(this.boardId).get('pinned').put({id:key,ts:Date.now()});}catch(e){}}
+            },
+
+            unpin:function(){
+                localStorage.removeItem('wb-pinned-'+this.boardId);
+                this.pinnedId=null;
+                this.renderPinned();
+                if(this.gun){try{this.gun.get(this.boardId).get('pinned').put({id:'',ts:0});}catch(e){}}
+            },
+
+            del:function(key){
+                if(!confirm('確定刪除此訊息？'))return;
+                delete this.msgs[key];
+                if(this.pinnedId===key){this.pinnedId=null;localStorage.removeItem('wb-pinned-'+this.boardId);}
+                this.saveLocal();
+                this.render();
+                if(this.gun){try{this.gun.get(this.boardId).get('msgs').get(key).put({_del:true,ts:0});}catch(e){}}
+            },
+
+            handleImg:function(inp){
+                var file=inp.files[0];
+                if(!file)return;
+                if(file.size>600000){alert('圖片請小於600KB');return;}
+                var reader=new FileReader();
+                reader.onload=function(e){
+                    WB.pendingImg=e.target.result;
+                    var th=document.getElementById('wb-img-thumb');
+                    if(th)th.textContent='📷 '+file.name;
+                    var cb=document.getElementById('wb-clr-img');
+                    if(cb)cb.style.display='';
+                };
+                reader.readAsDataURL(file);
+            },
+
+            clearImg:function(){
+                this.pendingImg=null;
+                var th=document.getElementById('wb-img-thumb'); if(th)th.textContent='';
+                var cb=document.getElementById('wb-clr-img');  if(cb)cb.style.display='none';
+                var inp=document.getElementById('wb-img-in');  if(inp)inp.value='';
+            },
+
+            changeBid:function(v){
+                v=(v||'').trim();
+                if(!v)return;
+                if(this.bc){try{this.bc.close();}catch(e){}}
+                this.boardId=v;
+                localStorage.setItem('wb-bid',v);
+                this.msgs={};
+                this.pinnedId=localStorage.getItem('wb-pinned-'+v)||null;
+                this.loadLocal();
+                if(window.BroadcastChannel){
+                    try{this.bc=new BroadcastChannel('wb-'+v);this.bc.onmessage=function(e){WB.receiveBC(e.data);};}catch(e){}
+                }
+                if(this.gun){
+                    var self=this;
+                    this.gun.get(v).get('msgs').map().on(function(data,key){
+                        if(!data||data._del){delete self.msgs[key];}
+                        else{self.msgs[key]=data;}
+                        self.render();
+                    });
+                }
+            },
+
+            esc:function(s){
+                return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                                .replace(/\n/g,'<br>');
+            },
+
+            render:function(){
+                var el=document.getElementById('wb-feed'); if(!el)return;
+                var ks=Object.keys(this.msgs)
+                    .filter(function(k){return WB.msgs[k]&&!WB.msgs[k]._del;})
+                    .sort(function(a,b){return (WB.msgs[a].ts||0)-(WB.msgs[b].ts||0);});
+                if(ks.length===0){
+                    el.innerHTML='<div style="text-align:center;color:#94a3b8;font-size:11px;padding:20px;">尚無訊息</div>';
+                    this.renderPinned();return;
+                }
+                var atBot=(el.scrollHeight-el.scrollTop-el.clientHeight<40);
+                var h='';
+                ks.forEach(function(key){
+                    var m=WB.msgs[key];
+                    var ts=m.ts?new Date(m.ts).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):'';
+                    var ip=(key===WB.pinnedId);
+                    h+='<div class="wb-msg'+(ip?' wb-pmsg':'')+'" id="wm-'+key+'">'
+                        +'<div class="wb-msg-hdr"><span class="wb-msg-uid">'+WB.esc(m.uid||'?')+'</span>'
+                        +'<span class="wb-msg-ts">'+ts+'</span></div>';
+                    if(m.txt)h+='<div class="wb-msg-body">'+WB.esc(m.txt)+'</div>';
+                    if(m.img)h+='<img class="wb-msg-img" src="'+m.img+'" onclick="this.requestFullscreen&&this.requestFullscreen()">';
+                    h+='<div class="wb-msg-act">'
+                        +'<button class="wb-mbtn" onclick="WB.pin(\''+key+'\')">📌 置頂</button>'
+                        +'<button class="wb-mbtn" onclick="WB.del(\''+key+'\')">🗑 刪除</button>'
+                        +'</div></div>';
+                });
+                el.innerHTML=h;
+                if(atBot)el.scrollTop=el.scrollHeight;
+                this.renderPinned();
+            },
+
+            renderPinned:function(){
+                var pa=document.getElementById('wb-pin-area');
+                var pt=document.getElementById('wb-pin-txt');
+                if(!pa||!pt)return;
+                if(this.pinnedId&&this.msgs[this.pinnedId]){
+                    var m=this.msgs[this.pinnedId];
+                    var t=(m.uid||'?')+': '+(m.txt||'[圖片]');
+                    pt.textContent=t.length>55?t.slice(0,52)+'…':t;
+                    pa.style.display='';
+                }else{pa.style.display='none';}
+            }
+        };
+
+
+        // ===== AI 小幫手 =====
+        var AI_HISTORY = [];
+        var AI_PENDING_FILE = null;
+
+        function openAiModal(){ document.getElementById('ai-modal').style.display='flex'; }
+        function closeAiModal(){ document.getElementById('ai-modal').style.display='none'; }
+        function clearAiChat(){
+            AI_HISTORY=[];
+            document.getElementById('ai-messages').innerHTML=
+                '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:20px;">👋 您好！我是 AI 小幫手。<br>可以上傳 PDF 或圖片，並輸入問題詢問我。</div>';
+        }
+
+        function handleAiFile(inp){
+            var file=inp.files[0]; if(!file) return;
+            if(file.size>4*1024*1024){alert('檔案請小於 4MB');inp.value='';return;}
+            var reader=new FileReader();
+            reader.onload=function(e){
+                AI_PENDING_FILE={name:file.name,type:file.type,data:e.target.result.split(',')[1]};
+                var pv=document.getElementById('ai-file-preview');
+                var fn=document.getElementById('ai-file-name');
+                if(pv) pv.style.display='flex';
+                if(fn) fn.textContent='📎 '+file.name;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearAiFile(){
+            AI_PENDING_FILE=null;
+            var pv=document.getElementById('ai-file-preview');
+            var fi=document.getElementById('ai-file-input');
+            if(pv) pv.style.display='none';
+            if(fi) fi.value='';
+        }
+
+        function aiAddBubble(role, text, extra){
+            var el=document.getElementById('ai-messages');
+            if(!el) return null;
+            var div=document.createElement('div');
+            div.className='ai-bubble '+(role==='user'?'ai-user':'ai-bot');
+            if(role==='bot'){
+                var nm=document.createElement('div');
+                nm.className='ai-bot-name';
+                nm.textContent='🤖 AI 小幫手';
+                div.appendChild(nm);
+            }
+            if(extra){ // file badge
+                var badge=document.createElement('div');
+                badge.className='ai-file-preview';
+                badge.textContent=extra;
+                div.appendChild(badge);
+            }
+            var txt=document.createElement('div');
+            txt.textContent=text;
+            div.appendChild(txt);
+            // Remove placeholder if present
+            var ph=el.querySelector('div[style*="padding:20px"]');
+            if(ph) ph.remove();
+            el.appendChild(div);
+            el.scrollTop=el.scrollHeight;
+            return txt; // return text node for streaming update
+        }
+
+        async function sendAiMsg(){
+            var ta=document.getElementById('ai-ta');
+            var btn=document.getElementById('ai-send-btn');
+            var text=(ta?ta.value:'').trim();
+            if(!text && !AI_PENDING_FILE) return;
+            if(btn){btn.disabled=true;btn.textContent='思考中…';}
+
+            // Build message content
+            var content=[];
+            var fileLabel='';
+            if(AI_PENDING_FILE){
+                fileLabel='📎 '+AI_PENDING_FILE.name;
+                var isImg=AI_PENDING_FILE.type.startsWith('image/');
+                if(isImg){
+                    content.push({type:'image',source:{type:'base64',media_type:AI_PENDING_FILE.type,data:AI_PENDING_FILE.data}});
+                } else {
+                    content.push({type:'document',source:{type:'base64',media_type:'application/pdf',data:AI_PENDING_FILE.data}});
+                }
+            }
+            if(text) content.push({type:'text',text:text});
+
+            // Show user bubble
+            aiAddBubble('user', text||'[已上傳檔案]', fileLabel);
+            if(ta) ta.value='';
+            clearAiFile();
+
+            // Add to history (text only for history; file only on first send)
+            AI_HISTORY.push({role:'user',content:content});
+
+            // Thinking bubble
+            var el=document.getElementById('ai-messages');
+            var thinkDiv=document.createElement('div');
+            thinkDiv.className='ai-bubble ai-bot';
+            thinkDiv.innerHTML='<div class="ai-bot-name">🤖 AI 小幫手</div><div class="ai-thinking">思考中…</div>';
+            el.appendChild(thinkDiv);
+            el.scrollTop=el.scrollHeight;
+
+            try{
+                var resp=await fetch('https://api.anthropic.com/v1/messages',{
+                    method:'POST',
+                    headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({
+                        model:'claude-sonnet-4-6',
+                        max_tokens:1024,
+                        system:'你是新竹自來水服務所的 AI 小幫手，請用繁體中文回答問題，保持簡潔實用。',
+                        messages:AI_HISTORY
+                    })
+                });
+                var data=await resp.json();
+                if(data.error){
+                    thinkDiv.querySelector('.ai-thinking').textContent='⚠ 錯誤：'+data.error.message;
+                } else {
+                    var reply=data.content.map(function(b){return b.text||'';}).join('');
+                    thinkDiv.querySelector('.ai-thinking').className='';
+                    thinkDiv.querySelector('div:last-child').textContent=reply;
+                    AI_HISTORY.push({role:'assistant',content:[{type:'text',text:reply}]});
+                    // Keep history manageable (last 10 turns)
+                    if(AI_HISTORY.length>20) AI_HISTORY=AI_HISTORY.slice(-20);
+                }
+            }catch(e){
+                thinkDiv.querySelector('.ai-thinking').textContent='⚠ 連線失敗：'+e.message;
+            }
+            el.scrollTop=el.scrollHeight;
+            if(btn){btn.disabled=false;btn.textContent='送出';}
+        }
+
+        // ===== 保存下載 =====
+        function saveDownload(){
+            var btn=document.getElementById('save-dl-btn');
+            // Step 1: Reset ALL panel/modal inline styles so saved file opens cleanly
+            ['mpas-panel','cal-panel','czr-panel'].forEach(function(id){
+                var el=document.getElementById(id);
+                if(el){ el.style.display=''; el.style.removeProperty('display'); }
+            });
+            ['mpas-bm','cal-bm','czr-bm'].forEach(function(id){
+                var el=document.getElementById(id);
+                if(el) el.classList.remove('active');
+            });
+            var mc=document.querySelector('.main-content');
+            if(mc){ mc.style.display=''; mc.style.removeProperty('display'); }
+            // Reset mpas-iframe src to avoid saving external URL in DOM
+            var mfr=document.getElementById('mpas-iframe');
+            if(mfr) mfr.src='about:blank';
+            // Hide any open modals
+            document.querySelectorAll('.modal').forEach(function(m){m.style.display='';});
+            // Step 2: Collect localStorage state
+            var state={};
+            for(var i=0;i<localStorage.length;i++){
+                var k=localStorage.key(i);
+                state[k]=localStorage.getItem(k);
+            }
+            // Step 3: Capture clean HTML
+            var rawHtml=document.documentElement.outerHTML;
+            // Step 4: Show processing indicator
+            if(btn){btn.innerHTML='⏳ 處理中...';btn.disabled=true;}
+            var docHtml=rawHtml;
+            var restoreJs='<script id="_ss_r_">\n(function(){\n'
+                +'  var s='+JSON.stringify(state)+';\n'
+                +'  Object.keys(s).forEach(function(k){localStorage.setItem(k,s[k]);});\n'
+                +'})();\n'
+                +'<\/script>';
+            docHtml=docHtml.replace(/<script id="_ss_r_"[\s\S]*?<\/script>/,'');
+            docHtml=docHtml.replace('<head>','<head>\n'+restoreJs);
+            var blob=new Blob(['\ufeff'+docHtml],{type:'text/html;charset=utf-8'});
+            var url=URL.createObjectURL(blob);
+            var ts=new Date();
+            var fn='portal-'
+                +ts.getFullYear()
+                +String(ts.getMonth()+1).padStart(2,'0')
+                +String(ts.getDate()).padStart(2,'0')
+                +String(ts.getHours()).padStart(2,'0')
+                +String(ts.getMinutes()).padStart(2,'0')
+                +'.html';
+            var a=document.createElement('a');
+            a.href=url;a.download=fn;
+            document.body.appendChild(a);a.click();
+            setTimeout(function(){
+                document.body.removeChild(a);URL.revokeObjectURL(url);
+                if(btn){
+                    btn.innerHTML='✅ 下載完成！';
+                    btn.style.background='linear-gradient(135deg,#065f46,#10b981)';
+                    btn.disabled=false;
+                    setTimeout(function(){
+                        btn.innerHTML='💾 保存下載';
+                        btn.style.background='linear-gradient(135deg,#1e40af,#7c3aed)';
+                    },2500);
+                }
+            },800);
+        }
+
+        // ===== MPAS 雙週降雨預測 書籤 =====
+        var mpasLoaded = false;
+
+        function openMpasView(){
+            hideAllPanels();
+            var panel = document.getElementById('mpas-panel');
+            var bm = document.getElementById('mpas-bm');
+            if(panel){ panel.style.display = 'flex'; }
+            if(bm) bm.classList.add('active');
+            // 延遲載入 iframe，避免頁面初始化阻塞
+            if(!mpasLoaded){
+                mpasLoaded = true;
+                setTimeout(function(){
+                    var fr = document.getElementById('mpas-iframe');
+                    if(fr){ fr.src = 'https://watch.ncdr.nat.gov.tw/watch_mpas2weeks'; }
+                }, 100);
+            }
+        }
+
+        function closeMpasView(){ closeAllPanels(); }
+
+        function mpasIframeLoaded(fr){
+            // about:blank 的 onload 忽略（頁面初始或 file:// 安全限制）
+            try{
+                var u=fr.contentDocument?fr.contentDocument.URL:'';
+                if(!u||u==='about:blank')return;
+                document.getElementById('mpas-fallback').style.display='none';
+                fr.style.display='block';
+            }catch(e){
+                // cross-origin = 外部網頁成功載入，隱藏 fallback
+                document.getElementById('mpas-fallback').style.display='none';
+                fr.style.display='block';
+            }
+        }
+
+        function mpasIframeError(){
+            var fr = document.getElementById('mpas-iframe');
+            var fb = document.getElementById('mpas-fallback');
+            if(fr){ fr.style.display = 'none'; }
+            if(fb){ fb.style.display = 'flex'; }
+        }
+
+        // 安全偵測：若 5 秒後 iframe src 仍是 about:blank（代表沒有載入），改顯示 fallback
+        function mpasCheckFallback(){
+            var fr = document.getElementById('mpas-iframe');
+            if(!fr) return;
+            try{
+                if(fr.src !== 'about:blank' && (!fr.contentDocument || fr.contentDocument.URL === 'about:blank')){
+                    mpasIframeError();
+                }
+            } catch(e){
+                // cross-origin = iframe loaded fine, do nothing
+            }
+        }
+
+
+        // ===== 通用面板管理 =====
+        function hideAllPanels(){
+            ['mpas-panel','cal-panel','czr-panel'].forEach(function(id){
+                var p=document.getElementById(id); if(p) p.style.display='none';
+            });
+            ['mpas-bm','cal-bm','czr-bm'].forEach(function(id){
+                var b=document.getElementById(id); if(b) b.classList.remove('active');
+            });
+            var mc=document.querySelector('.main-content');
+            if(mc) mc.style.display='none';
+        }
+        function closeAllPanels(){
+            hideAllPanels();
+            var mc=document.querySelector('.main-content');
+            if(mc) mc.style.display='';
+        }
+
+        // ===== 全年行事曆 面板 =====
+        function openCalView(){
+            hideAllPanels();
+            var p=document.getElementById('cal-panel');
+            if(p){ p.style.display='flex'; renderCalFull(); }
+            var b=document.getElementById('cal-bm'); if(b) b.classList.add('active');
+        }
+        function renderCalFull(){
+            var el=document.getElementById('cal-full-grid');
+            if(!el) return;
+            var now=new Date();
+            var yr=now.getFullYear();
+            var html='';
+            for(var mo=0;mo<12;mo++){
+                html+='<div class="cal-full-month">'+buildCalMonth(yr,mo,now)+'</div>';
+            }
+            el.innerHTML=html;
+        }
+
+        // ===== 中間結帳計算 =====
+        var czrMode='普通4中結';
+
+        function setCzrMode(m){
+            czrMode=m;
+            document.querySelectorAll('[data-czr]').forEach(function(b){
+                b.classList.toggle('active',b.dataset.czr===m);
+            });
+            // auto-update bdays default
+            var _bd=document.getElementById('czr-bdays');
+            if(_bd&&!_bd._usr){_bd.value=(m==='普通2中結'?'30':'60');}
+
+            doCzrCalc();
+        }
+        function openCzrView(){
+            hideAllPanels();
+            var p=document.getElementById('czr-panel');
+            if(p) p.style.display='flex';
+            var b=document.getElementById('czr-bm'); if(b) b.classList.add('active');
+            doCzrCalc();
+        }
+        // 標記使用者手動改過計費天數
+        (function(){
+            var bdEl=document.getElementById('czr-bdays');
+            if(bdEl) bdEl.addEventListener('input',function(){ this._userEdited=true; });
+        })();
+
+
+        // ===== 中結水費函數（依 EXCEL 公式）=====
+        // 用水費：隔月中結 — tiers scaled by (期別/4)
+        function czrWF4(deg, p){
+            var f=p/4;
+            if(deg<=0)return 0;
+            if(deg<=20*f)return deg*7;
+            if(deg<=60*f)return deg*9-40*f;
+            if(deg<=100*f)return deg*11-160*f;
+            return deg*11.5-210*f;
+        }
+        // 用水費：每月中結 — tiers scaled by (期別/2)
+        function czrWF2(deg, p){
+            var f=p/2;
+            if(deg<=0)return 0;
+            if(deg<=10*f)return deg*7;
+            if(deg<=30*f)return deg*9-20*f;
+            if(deg<=50*f)return deg*11-80*f;
+            return deg*11.5-105*f;
+        }
+
+        function doCzrCalc(){
+            var mode=czrMode;
+            var dia   =parseInt(document.getElementById('czr-dia').value)||13;
+            var ccRate=parseFloat(document.getElementById('czr-cc').value)||0;
+            var chRP  =parseInt(document.getElementById('czr-rp').value)||0;
+            var chRF  =parseInt(document.getElementById('czr-rf').value)||0;
+            var ebill =parseInt(document.getElementById('czr-ebill').value)||0;
+            var actual=parseFloat(document.getElementById('czr-actual').value)||0;
+            var shared=parseFloat(document.getElementById('czr-shared').value)||0;
+            var late  =parseFloat(document.getElementById('czr-late').value)||0;
+            var adays =parseFloat(document.getElementById('czr-adays').value)||0;
+            var bdays =parseFloat(document.getElementById('czr-bdays').value)||(mode==='普通2中結'?30:60);
+
+            var deg=actual+shared;
+            document.getElementById('czr-r-degrees').textContent=deg;
+
+            // 期別 = ROUNDUP(實用天數/15) ← Excel formula
+            var period=adays>0?Math.ceil(adays/15):0;
+            var perEl=document.getElementById('czr-r-period');
+            if(perEl)perEl.textContent=period>0?('第'+period+'期（'+adays+'天）'):'—';
+
+            // 天數比例
+            var ratio=bdays>0&&adays>0?(adays/bdays):0;
+            var rEl=document.getElementById('czr-r-ratio');
+            if(rEl)rEl.textContent=ratio>0?(adays+'/'+bdays+'＝'+(ratio*100).toFixed(1)+'%'):'—';
+
+            // 口徑基本費 & 比例基本費 (= 口徑基本費 × 實用天數/基本天數)
+            var isBi=(mode!=='普通2中結');
+            var fullBF=isBi?(WC_BF4[dia]||0):(WC_BF2[dia]||0);
+            var pBasic=fullBF*ratio;      // prorated — exact ratio
+
+            // 用水費（期別調整累進費率）
+            var waterFee=period>0?(isBi?czrWF4(deg,period):czrWF2(deg,period)):0;
+
+            document.getElementById('czr-r-fullbasic').textContent=fullBF.toLocaleString();
+            document.getElementById('czr-r-basicfee').textContent=pBasic.toFixed(2);
+            document.getElementById('czr-r-waterfee').textContent=Math.round(waterFee).toLocaleString();
+
+            // 臨時 ×1.5
+            var showAdj=(mode==='臨時中結');
+            var adjBasic=pBasic, adjWater=waterFee;
+            if(showAdj){adjBasic=pBasic*1.5;adjWater=waterFee*1.5;}
+            var adjSec=document.getElementById('czr-adj-section');
+            if(adjSec){
+                adjSec.style.display=showAdj?'flex':'none';
+                if(showAdj){
+                    document.getElementById('czr-adj-label').textContent='加計後基本費(×1.5)';
+                    document.getElementById('czr-r-adjval').textContent=adjBasic.toFixed(1)+'+'+adjWater.toFixed(1);
+                }
+            }
+
+            var WF=Math.round(adjBasic+adjWater);
+            var RF=chRF===1?Math.round(waterFee*-0.15):0;
+            var TX=Math.round((WF+RF)*0.05);
+            var ed=ebill===0?0:-5;
+            var s1=Math.round(WF+TX+late+ed);
+            var CC=Math.round(ccRate*actual);
+            var RP=chRP===1?Math.round(waterFee*0.05):0;
+            var s2=Math.round(CC+RP+RF);
+            var tot=s1+s2;
+
+            document.getElementById('czr-r-wf').textContent=WF.toLocaleString();
+            document.getElementById('czr-r-rf-tx').textContent=RF.toLocaleString();
+            document.getElementById('czr-r-tx').textContent=TX.toLocaleString();
+            document.getElementById('czr-r-ebill').textContent=ed;
+            document.getElementById('czr-r-late').textContent=late||0;
+            document.getElementById('czr-r-sub1').textContent=s1.toLocaleString();
+            document.getElementById('czr-r-cc').textContent=CC.toLocaleString();
+            document.getElementById('czr-r-rp').textContent=RP.toLocaleString();
+            document.getElementById('czr-r-rf').textContent=RF.toLocaleString();
+            document.getElementById('czr-r-sub2').textContent=s2.toLocaleString();
+            document.getElementById('czr-r-total').textContent=tot.toLocaleString();
+        }
+
+        // ===== 中間結帳 匯出 Excel =====
+        function exportCzrXLS(){
+            function gv(id){ var e=document.getElementById(id); return e?e.textContent:''; }
+            var now=new Date();
+            var ds=now.getFullYear()+'/'+(now.getMonth()+1)+'/'+now.getDate();
+            var dia=document.getElementById('czr-dia').value;
+            var adays=document.getElementById('czr-adays').value||'—';
+            var bdays=document.getElementById('czr-bdays').value||'—';
+            var actual=document.getElementById('czr-actual').value||'0';
+            var shared=document.getElementById('czr-shared').value||'0';
+            var deg=(parseFloat(actual)||0)+(parseFloat(shared)||0);
+            var content='<!DOCTYPE html><html><head><meta charset="utf-8">'
+                +'<style>body{font-family:"Microsoft JhengHei";font-size:12pt}'
+                +'table{border-collapse:collapse;width:380px}'
+                +'th,td{border:1px solid #ccc;padding:6px 12px}'
+                +'.h1{background:#7c2d12;color:white;font-size:14pt;font-weight:700}'
+                +'.hs{background:#fed7aa;color:#7c2d12;font-weight:700}'
+                +'.lbl{color:#475569}.val{text-align:right;font-weight:700}'
+                +'.sub{background:#0f172a;color:#fbbf24;font-weight:700}'
+                +'.tot{background:#7c2d12;color:white;font-weight:700;font-size:15pt}'
+                +'</style></head><body><table>'
+                +'<tr><th colspan="2" class="h1">🧾 中間結帳計算結果（'+czrMode+'）</th></tr>'
+                +'<tr><td colspan="2" style="text-align:right;font-size:10pt;color:#64748b">計算時間：'+ds+'</td></tr>'
+                +'<tr><th colspan="2" class="hs">輸入參數</th></tr>'
+                +'<tr><td class="lbl">用水類型</td><td class="val">'+czrMode+'</td></tr>'
+                +'<tr><td class="lbl">口徑</td><td class="val">'+dia+' mm</td></tr>'
+                +'<tr><td class="lbl">實用水量</td><td class="val">'+actual+' 度</td></tr>'
+                +'<tr><td class="lbl">分攤度數</td><td class="val">'+shared+' 度</td></tr>'
+                +'<tr><td class="lbl">度數合計</td><td class="val">'+deg+' 度</td></tr>'
+                +'<tr><td class="lbl">實用天數</td><td class="val" style="color:#c2410c;">'+adays+' 天</td></tr>'
+                +'<tr><td class="lbl">計費天數</td><td class="val">'+bdays+' 天</td></tr>'
+                +'<tr><td class="lbl">天數比例</td><td class="val">'+gv('czr-r-ratio')+'</td></tr>'
+                +'<tr><th colspan="2" class="hs">計算明細</th></tr>'
+                +'<tr><td class="lbl">口徑基本費（全期）</td><td class="val">'+gv('czr-r-fullbasic')+'</td></tr>'
+                +'<tr><td class="lbl" style="color:#c2410c">比例基本費</td><td class="val" style="color:#c2410c">'+gv('czr-r-basicfee')+'</td></tr>'
+                +'<tr><td class="lbl">用水費</td><td class="val">'+gv('czr-r-waterfee')+'</td></tr>'
+                +'<tr><td class="lbl" style="color:#1d4ed8">應收水費 (WF)</td><td class="val" style="color:#1d4ed8">'+gv('czr-r-wf')+'</td></tr>'
+                +'<tr><td class="lbl">保護區優惠RF</td><td class="val" style="color:#15803d">'+gv('czr-r-rf-tx')+'</td></tr>'
+                +'<tr><td class="lbl">營業稅 (TX)</td><td class="val">'+gv('czr-r-tx')+'</td></tr>'
+                +'<tr><td class="lbl">電子帳單優惠</td><td class="val" style="color:#6366f1">'+gv('czr-r-ebill')+'</td></tr>'
+                +'<tr><td class="lbl">遲延費</td><td class="val">'+gv('czr-r-late')+'</td></tr>'
+                +'<tr class="sub"><td>水費小計</td><td style="text-align:right">'+gv('czr-r-sub1')+'</td></tr>'
+                +'<tr><td class="lbl">清潔費 (CC)</td><td class="val">'+gv('czr-r-cc')+'</td></tr>'
+                +'<tr><td class="lbl">保育費 (RP)</td><td class="val">'+gv('czr-r-rp')+'</td></tr>'
+                +'<tr><td class="lbl">保護區優惠 (RF)</td><td class="val" style="color:#15803d">'+gv('czr-r-rf')+'</td></tr>'
+                +'<tr class="sub" style="color:#a5b4fc"><td>代徵小計</td><td style="text-align:right">'+gv('czr-r-sub2')+'</td></tr>'
+                +'<tr class="tot"><td>★ 應繳合計</td><td style="text-align:right;font-size:18pt">'+gv('czr-r-total')+' 元</td></tr>'
++'</table></body></html>';
+            var blob=new Blob(['\ufeff'+content],{type:'application/vnd.ms-excel;charset=utf-8'});
+            var url=URL.createObjectURL(blob);
+            var a=document.createElement('a');
+            a.href=url; a.download='中間結帳_'+czrMode+'_'+ds.replace(/\//g,'')+'.xls';
+            document.body.appendChild(a); a.click();
+            setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },800);
+        }
+
+        // ===== 行政院人事行政總處 行事曆 =====
+        var CAL_HOL = {};
+
+        function loadCalendar(){
+            var now = new Date();
+            var years = new Set();
+            for(var m=-1;m<=1;m++){
+                years.add(new Date(now.getFullYear(), now.getMonth()+m, 1).getFullYear());
+            }
+            var fetches = Array.from(years).map(function(yr){
+                return fetch('https://cdn.jsdelivr.net/gh/ruyut/TaiwanCalendar@master/data/'+yr+'.json')
+                    .then(function(r){ return r.json(); })
+                    .then(function(arr){
+                        arr.forEach(function(item){
+                            CAL_HOL[item.date] = { h: item.isHoliday, d: item.description||'' };
+                        });
+                    });
+            });
+            Promise.all(fetches).then(renderCal).catch(renderCal);
+        }
+
+        function renderCal(){
+            var now = new Date();
+            var el = document.getElementById('cal-body');
+            if(!el) return;
+            // 側邊欄只顯示當月
+            var html=buildCalMonth(now.getFullYear(), now.getMonth(), now);
+            html+='<div class="cal-legend">'
+                +'<span class="cal-leg"><span class="cal-lb" style="background:#fef2f2;border:1px solid #fecaca;"></span>假日</span>'
+                +'<span class="cal-leg"><span class="cal-lb" style="background:#eff6ff;border:1px solid #bfdbfe;"></span>週末</span>'
+                +'<span class="cal-leg"><span class="cal-lb" style="background:#fef3c7;border:1px solid #fde68a;"></span>補班</span>'
+                +'<span class="cal-leg"><span class="cal-lb" style="background:#2563eb;border-radius:50%;"></span>今日</span>'
+                +'</div>';
+            el.innerHTML=html;
+        }
+
+        function buildCalMonth(yr, mo, today){
+            var d=new Date(yr,mo,1);
+            yr=d.getFullYear(); mo=d.getMonth();
+            var days=new Date(yr,mo+1,0).getDate();
+            var startDow=d.getDay();
+            var mN=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+            var html='<div class="cal-month-hdr">'+yr+'年 '+mN[mo]+'</div>';
+            html+='<div class="cal-grid">';
+            ['日','一','二','三','四','五','六'].forEach(function(n){ html+='<div class="cal-dow">'+n+'</div>'; });
+            for(var i=0;i<startDow;i++) html+='<div class="cal-d"></div>';
+            for(var day=1;day<=days;day++){
+                var key=yr+String(mo+1).padStart(2,'0')+String(day).padStart(2,'0');
+                var dow=new Date(yr,mo,day).getDay();
+                var isToday=(yr===today.getFullYear()&&mo===today.getMonth()&&day===today.getDate());
+                var cls;
+                if(isToday){ cls='today'; }
+                else if(CAL_HOL[key]!==undefined){
+                    var wk=(dow===0||dow===6);
+                    if(CAL_HOL[key].h && !wk) cls='hol';       // 平日補假
+                    else if(!CAL_HOL[key].h && wk) cls='makeup'; // 週末補班
+                    else if(CAL_HOL[key].h) cls='wkend';         // 正常週末
+                    else cls='work';
+                } else {
+                    cls=(dow===0||dow===6)?'wkend':'work';
+                }
+                html+='<div class="cal-d '+cls+'">'+day+'</div>';
+            }
+            html+='</div>';
+            return html;
+        }
+
+        // ===== 水費計算 匯出 Excel =====
+        function exportWaterCalcXLS(){
+            var mode = wcCurrentMode;
+            function gv(id){ var el=document.getElementById(id); return el?el.textContent:''; }
+            function gi(id){ var el=document.getElementById(id); return el?el.value:''; }
+
+            var now=new Date();
+            var ds=now.getFullYear()+'/'+(now.getMonth()+1)+'/'+now.getDate();
+            var ts=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+            var dia=gi('wc-dia'), ccR=gi('wc-cc');
+            var ebSel=document.getElementById('wc-ebill');
+            var rpSel=document.getElementById('wc-rp');
+            var rfSel=document.getElementById('wc-rf');
+            var ebTxt=ebSel?ebSel.options[ebSel.selectedIndex].text:'';
+            var rpTxt=rpSel?rpSel.options[rpSel.selectedIndex].text:'';
+            var rfTxt=rfSel?rfSel.options[rfSel.selectedIndex].text:'';
+            var actual=gi('wc-actual')||'0', shared=gi('wc-shared')||'0';
+
+            var adjRows='';
+            if(mode==='臨時'||mode==='違臨'||mode==='五折'){
+                adjRows='<tr><td style="color:#92400e">'+gv('wc-adj-label')+'</td>'
+                    +'<td style="text-align:right;color:#c2410c">'+gv('wc-r-adjbasic')+'</td></tr>'
+                    +'<tr><td style="color:#92400e">'+gv('wc-adj-water-label')+'</td>'
+                    +'<td style="text-align:right;color:#c2410c">'+gv('wc-r-adjwater')+'</td></tr>';
+            }
+
+            var deg = (parseFloat(actual)||0)+(parseFloat(shared)||0);
+            var content='<!DOCTYPE html><html><head><meta charset="utf-8">'
+                +'<style>body{font-family:"Microsoft JhengHei";font-size:12pt}'
+                +'table{border-collapse:collapse;width:360px}'
+                +'th,td{border:1px solid #ccc;padding:6px 12px}'
+                +'.h1{background:#1e40af;color:white;font-size:14pt;font-weight:700}'
+                +'.hs{background:#dbeafe;color:#1e3a8a;font-weight:700}'
+                +'.lbl{color:#475569}.val{text-align:right;font-weight:700}'
+                +'.sub{background:#0f172a;color:#fbbf24;font-weight:700}'
+                +'.tot{background:#1e40af;color:white;font-weight:700;font-size:15pt}'
+                +'</style></head><body><table>'
+                +'<tr><th colspan="2" class="h1">💧 水費計算結果</th></tr>'
+                +'<tr><td colspan="2" style="text-align:right;font-size:10pt;color:#64748b">計算時間：'+ds+' '+ts+'</td></tr>'
+                +'<tr><th colspan="2" class="hs">輸入參數</th></tr>'
+                +'<tr><td class="lbl">用水類型</td><td class="val">'+mode+'</td></tr>'
+                +'<tr><td class="lbl">口徑</td><td class="val">'+dia+' mm</td></tr>'
+                +'<tr><td class="lbl">清規費率</td><td class="val">'+ccR+' 元</td></tr>'
+                +'<tr><td class="lbl">徵收RP</td><td class="val">'+rpTxt+'</td></tr>'
+                +'<tr><td class="lbl">優惠RF</td><td class="val">'+rfTxt+'</td></tr>'
+                +'<tr><td class="lbl">電子帳單</td><td class="val">'+ebTxt+'</td></tr>'
+                +'<tr><td class="lbl">實用水量</td><td class="val">'+actual+' 度</td></tr>'
+                +'<tr><td class="lbl">分攤度數</td><td class="val">'+shared+' 度</td></tr>'
+                +'<tr><td class="lbl">度數合計</td><td class="val">'+deg+' 度</td></tr>'
+                +'<tr><th colspan="2" class="hs">水費項目</th></tr>'
+                +'<tr><td class="lbl">基本費</td><td class="val">'+gv('wc-r-basicfee')+'</td></tr>'
+                +'<tr><td class="lbl">用水費</td><td class="val">'+gv('wc-r-waterfee')+'</td></tr>'
+                +adjRows
+                +'<tr><td class="lbl" style="color:#1d4ed8">應收水費 (WF)</td><td class="val" style="color:#1d4ed8">'+gv('wc-r-wf')+'</td></tr>'
+                +'<tr><td class="lbl" style="color:#15803d">保護區優惠RF（計入TX）</td><td class="val" style="color:#15803d">'+gv('wc-r-rf-tx')+'</td></tr>'
+                +'<tr><td class="lbl">營業稅 (TX)</td><td class="val">'+gv('wc-r-tx')+'</td></tr>'
+                +'<tr><td class="lbl">電子帳單優惠</td><td class="val" style="color:#6366f1">'+gv('wc-r-ebill')+'</td></tr>'
+                +'<tr><td class="lbl">遲延費</td><td class="val" style="color:#dc2626">'+gv('wc-r-late-val')+'</td></tr>'
+                +'<tr class="sub"><td>水費小計</td><td style="text-align:right">'+gv('wc-r-sub1')+'</td></tr>'
+                +'<tr><th colspan="2" class="hs">代徵費用</th></tr>'
+                +'<tr><td class="lbl">清潔費 (CC)</td><td class="val">'+gv('wc-r-cc')+'</td></tr>'
+                +'<tr><td class="lbl">保育費 (RP)</td><td class="val">'+gv('wc-r-rp')+'</td></tr>'
+                +'<tr><td class="lbl" style="color:#15803d">保護區優惠 (RF)</td><td class="val" style="color:#15803d">'+gv('wc-r-rf')+'</td></tr>'
+                +'<tr class="sub" style="color:#a5b4fc"><td>代徵小計</td><td style="text-align:right">'+gv('wc-r-sub2')+'</td></tr>'
+                +'<tr class="tot"><td>★ 應繳合計</td><td style="text-align:right;font-size:18pt">'+gv('wc-r-total')+' 元</td></tr>'
+                +'</table></body></html>';
+
+            var blob=new Blob(['\ufeff'+content],{type:'application/vnd.ms-excel;charset=utf-8'});
+            var url=URL.createObjectURL(blob);
+            var a=document.createElement('a');
+            a.href=url;
+            a.download='水費計算_'+mode+'_'+ds.replace(/\//g,'')+'.xls';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },800);
+        }
+
+        // ===== 水費計算 (新水費計算程式327) =====
+        const WC_BF4 = {13:34,20:68,25:126,40:374,50:680,75:1836,100:3638,150:10098,200:20060,250:35428,300:55590};
+        const WC_BF2 = {13:17,20:34,25:63,40:187,50:340,75:918,100:1819,150:5049,200:10030,250:17714,300:27795};
+
+        function wcWF4(d){ if(d<=0)return 0; if(d<=20)return d*7; if(d<=60)return d*9-40; if(d<=100)return d*11-160; return d*11.5-210; }
+        function wcWF2(d){ if(d<=0)return 0; if(d<=10)return d*7; if(d<=30)return d*9-20; if(d<=50)return d*11-80; return d*11.5-105; }
+
+        function wcTierHint(mode, deg){
+            if(mode==='普通2'){
+                if(deg<=10) return '第一段 1~10度 @7元/度（每月）';
+                if(deg<=30) return '第二段 11~30度 @9元/度（每月）';
+                if(deg<=50) return '第三段 31~50度 @11元/度（每月）';
+                return '第四段 51度以上 @11.5元/度（每月）';
+            }
+            if(deg<=20)  return '第一段 1~20度 @7元/度（隔月）';
+            if(deg<=60)  return '第二段 21~60度 @9元/度（隔月）';
+            if(deg<=100) return '第三段 61~100度 @11元/度（隔月）';
+            return '第四段 101度以上 @11.5元/度（隔月）';
+        }
+
+        let wcCurrentMode = '普通4';
+
+        function setWcMode(mode){
+            wcCurrentMode = mode;
+            document.querySelectorAll('.wc-tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.mode===mode); });
+            doWaterCalc();
+        }
+
+        function openWaterCalcModal(){
+            document.getElementById('waterCalcModal').style.display = 'flex';
+            doWaterCalc();
+        }
+
+        function closeWaterCalcModal(){
+            document.getElementById('waterCalcModal').style.display = 'none';
+        }
+
+        function doWaterCalc(){
+            var mode     = wcCurrentMode;
+            var dia      = parseInt(document.getElementById('wc-dia').value)    || 13;
+            var ccRate   = parseFloat(document.getElementById('wc-cc').value)   || 0;
+            var chargeRP = parseInt(document.getElementById('wc-rp').value)     || 0;
+            var chargeRF = parseInt(document.getElementById('wc-rf').value)     || 0;
+            var ebill    = parseInt(document.getElementById('wc-ebill').value)  || 0;
+            var actual   = parseFloat(document.getElementById('wc-actual').value)||0;
+            var shared   = parseFloat(document.getElementById('wc-shared').value)||0;
+            var late     = parseFloat(document.getElementById('wc-late').value) || 0;
+
+            var degrees = actual + shared;
+            document.getElementById('wc-r-degrees').textContent = degrees;
+            document.getElementById('wc-tier-hint').textContent = degrees > 0 ? wcTierHint(mode, degrees) : '';
+
+            var basicFee, waterFee;
+            if(mode==='普通2'){ basicFee=WC_BF2[dia]||0; waterFee=wcWF2(degrees); }
+            else              { basicFee=WC_BF4[dia]||0; waterFee=wcWF4(degrees); }
+
+            document.getElementById('wc-r-basicfee').textContent = basicFee.toLocaleString();
+            document.getElementById('wc-r-waterfee').textContent = Math.round(waterFee).toLocaleString();
+
+            var adjBasic=basicFee, adjWater=waterFee;
+            var showAdj = (mode==='臨時'||mode==='違臨'||mode==='五折');
+            if(mode==='臨時')     { adjBasic=basicFee*1.5; adjWater=waterFee*1.5; }
+            else if(mode==='違臨'){ adjBasic=basicFee*1.2; adjWater=waterFee*1.2; }
+            else if(mode==='五折'){ adjBasic=basicFee/2;   adjWater=degrees<=40?waterFee/2:waterFee-160; }
+
+            var adjSec = document.getElementById('wc-adj-section');
+            if(showAdj){
+                adjSec.style.display = 'flex';
+                var mult   = mode==='臨時'?'×1.5': mode==='違臨'?'×1.2':'半折';
+                var prefix = mode==='五折'?'折扣後':'加計後';
+                document.getElementById('wc-adj-label').textContent       = prefix+'基本費（'+mult+'）';
+                document.getElementById('wc-adj-water-label').textContent = prefix+'用水費（'+mult+'）';
+                document.getElementById('wc-r-adjbasic').textContent  = adjBasic.toFixed(1);
+                document.getElementById('wc-r-adjwater').textContent  = adjWater.toFixed(1);
+            } else {
+                adjSec.style.display = 'none';
+            }
+
+            var WF         = Math.round(adjBasic + adjWater);
+            var RF         = chargeRF===1 ? Math.round(waterFee*-0.15) : 0;
+            var TX         = Math.round((WF+RF)*0.05);
+            var ebillDisc  = ebill===0 ? 0 : -5;
+            var subTotal1  = Math.round(WF+TX+late+ebillDisc);
+            var CC         = Math.round(ccRate*actual);
+            var RP         = chargeRP===1 ? Math.round(waterFee*0.05) : 0;
+            var subTotal2  = Math.round(CC+RP+RF);
+            var total      = subTotal1 + subTotal2;
+
+            document.getElementById('wc-r-wf').textContent       = WF.toLocaleString();
+            document.getElementById('wc-r-rf-tx').textContent    = RF.toLocaleString();
+            document.getElementById('wc-r-tx').textContent       = TX.toLocaleString();
+            document.getElementById('wc-r-ebill').textContent    = ebillDisc;
+            document.getElementById('wc-r-late-val').textContent = late || 0;
+            document.getElementById('wc-r-sub1').textContent     = subTotal1.toLocaleString();
+            document.getElementById('wc-r-cc').textContent       = CC.toLocaleString();
+            document.getElementById('wc-r-rp').textContent       = RP.toLocaleString();
+            document.getElementById('wc-r-rf').textContent       = RF.toLocaleString();
+            document.getElementById('wc-r-sub2').textContent     = subTotal2.toLocaleString();
+            document.getElementById('wc-r-total').textContent    = total.toLocaleString();
+        }
+
+
+        // ===== 近3日新竹市天氣 (Open-Meteo) =====
+        var WX_ICONS = {0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',
+            51:'🌦️',53:'🌦️',55:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',
+            71:'❄️',73:'❄️',75:'❄️',80:'🌦️',81:'🌧️',82:'⛈️',
+            95:'⛈️',96:'⛈️',99:'⛈️'};
+        var WX_DAY_NAMES = ['日','一','二','三','四','五','六'];
+
+        function loadWeather(){
+            var url='https://api.open-meteo.com/v1/forecast'
+                +'?latitude=24.8138&longitude=120.9675'
+                +'&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode'
+                +'&timezone=Asia%2FTaipei&forecast_days=3';
+            fetch(url)
+                .then(function(r){ return r.json(); })
+                .then(function(data){
+                    var d = data.daily;
+                    var html = '';
+                    for(var i=0;i<3;i++){
+                        var dt   = new Date(d.time[i]+'T00:00:00+08:00');
+                        var lbl  = i===0?'今天':i===1?'明天':'週'+WX_DAY_NAMES[dt.getDay()];
+                        var icon = WX_ICONS[d.weathercode[i]] || '🌤️';
+                        var tmax = Math.round(d.temperature_2m_max[i]);
+                        var tmin = Math.round(d.temperature_2m_min[i]);
+                        var pop  = d.precipitation_probability_max[i];
+                        html += '<div class="wx-day">'
+                            +'<div class="wxd-label">'+lbl+'</div>'
+                            +'<div class="wxd-icon">'+icon+'</div>'
+                            +'<div class="wxd-temp">'+tmin+'~'+tmax+'°C</div>'
+                            +'<div class="wxd-pop">💧'+pop+'%</div>'
+                            +'</div>';
+                    }
+                    var el = document.getElementById('wx-days');
+                    el.innerHTML = html;
+                    el.style.display = 'flex';
+                    document.getElementById('wx-loading').style.display = 'none';
+                })
+                .catch(function(){
+                    var el = document.getElementById('wx-loading');
+                    if(el) el.textContent = '天氣資料載入失敗，請確認網路連線';
+                });
+        }
+
+        window.onload = () => { renderAll(); initSortable(); loadWeather(); loadCalendar(); WB.init(); };
+    </script>
+
+    <!-- ===== 水費計算 Modal ===== -->
+    <div id="waterCalcModal" class="modal">
+        <div class="modal-content" style="width:820px; max-height:92vh; overflow-y:auto; padding:26px; border-radius:20px; display:flex; flex-direction:column; gap:0;">
+            <div class="modal-header" style="margin-bottom:14px; display:flex; align-items:center; justify-content:space-between;">
+                <span>💧 水費計算 <span style="font-size:12px;color:#94a3b8;font-weight:400;">(新水費計算程式327)</span></span>
+                <button onclick="closeWaterCalcModal()" style="background:none;border:1px solid #cbd5e1;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:12px;color:#64748b;">✕</button>
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap;">
+                <button class="wc-tab-btn active" data-mode="普通4" onclick="setWcMode('普通4')">普通·隔月抄表</button>
+                <button class="wc-tab-btn" data-mode="普通2" onclick="setWcMode('普通2')">普通·每月抄表</button>
+                <button class="wc-tab-btn" data-mode="臨時" onclick="setWcMode('臨時')">臨時用水 ×1.5</button>
+                <button class="wc-tab-btn" data-mode="違臨" onclick="setWcMode('違臨')">違章臨時 ×1.2</button>
+                <button class="wc-tab-btn" data-mode="五折" onclick="setWcMode('五折')">現役備役·五折</button>
+            </div>
+            <div style="display:flex; gap:16px; align-items:flex-start;">
+                <!-- 左：輸入 -->
+                <div style="width:248px; flex-shrink:0;">
+                    <div style="background:#f8fafc; border-radius:12px; padding:16px; border:1px solid #e2e8f0;">
+                        <div class="wc-section-hdr">輸入參數</div>
+                        <div class="wc-input-row"><label>口徑(mm)</label>
+                            <select id="wc-dia" onchange="doWaterCalc()">
+                                <option value="13">13</option><option value="20">20</option>
+                                <option value="25" selected>25</option><option value="40">40</option>
+                                <option value="50">50</option><option value="75">75</option>
+                                <option value="100">100</option><option value="150">150</option>
+                                <option value="200">200</option><option value="250">250</option>
+                                <option value="300">300</option>
+                            </select>
+                        </div>
+                        <div class="wc-input-row"><label>清規費率</label>
+                            <select id="wc-cc" onchange="doWaterCalc()">
+                                <option value="0">0（無徵收）</option>
+                                <option value="3.7" selected>3.7元</option>
+                                <option value="4">4.0元</option>
+                            </select>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                            <div>
+                                <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:4px;">徵收RP</div>
+                                <select id="wc-rp" onchange="doWaterCalc()" style="width:100%;padding:7px 6px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:12px;background:white;">
+                                    <option value="1" selected>✅ 徵收</option><option value="0">— 不徵</option>
+                                </select>
+                            </div>
+                            <div>
+                                <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:4px;">優惠RF</div>
+                                <select id="wc-rf" onchange="doWaterCalc()" style="width:100%;padding:7px 6px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:12px;background:white;">
+                                    <option value="0" selected>— 無優惠</option><option value="1">✅ 有優惠</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="wc-input-row"><label>電子帳單</label>
+                            <select id="wc-ebill" onchange="doWaterCalc()">
+                                <option value="0" selected>0 無訂閱</option>
+                                <option value="1">1 有訂閱代繳</option>
+                                <option value="2">2 有訂閱無代繳</option>
+                            </select>
+                        </div>
+                        <div class="wc-input-row"><label>實用水量</label>
+                            <input type="number" id="wc-actual" value="" min="0" oninput="doWaterCalc()" placeholder="0" style="text-align:right; font-weight:700;">
+                        </div>
+                        <div class="wc-input-row"><label>分攤度數</label>
+                            <input type="number" id="wc-shared" value="" min="0" oninput="doWaterCalc()" placeholder="0" style="text-align:right;">
+                        </div>
+                        <div class="wc-input-row"><label>遲延費</label>
+                            <input type="number" id="wc-late" value="" min="0" oninput="doWaterCalc()" placeholder="0" style="text-align:right;">
+                        </div>
+                        <div style="background:var(--accent-primary);color:white;border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+                            <span style="font-size:13px;font-weight:600;">度數合計</span>
+                            <span id="wc-r-degrees" style="font-size:22px;font-weight:800;font-family:'Consolas',monospace;">0</span>
+                        </div>
+                        <div id="wc-tier-hint" style="margin-top:8px;font-size:11px;color:#94a3b8;text-align:center;line-height:1.6;min-height:16px;"></div>
+                    </div>
+                </div>
+                <!-- 右：結果 -->
+                <div style="flex:1; min-width:0;">
+                    <div style="background:#f8fafc; border-radius:12px; padding:16px; border:1px solid #e2e8f0;">
+                        <div class="wc-section-hdr">基本費 ／ 用水費</div>
+                        <div class="wc-2col">
+                            <div class="wc-result-box"><span class="wc-lbl">基本費</span><span id="wc-r-basicfee" class="wc-val">0</span></div>
+                            <div class="wc-result-box"><span class="wc-lbl">用水費</span><span id="wc-r-waterfee" class="wc-val">0</span></div>
+                        </div>
+                        <div id="wc-adj-section">
+                            <div class="wc-result-box orange"><span id="wc-adj-label" class="wc-lbl">加計後基本費</span><span id="wc-r-adjbasic" class="wc-val">0</span></div>
+                            <div class="wc-result-box orange"><span id="wc-adj-water-label" class="wc-lbl">加計後用水費</span><span id="wc-r-adjwater" class="wc-val">0</span></div>
+                        </div>
+                        <hr style="border:none;border-top:1px solid #e2e8f0;margin:8px 0;">
+                        <div class="wc-section-hdr">水費項目</div>
+                        <div class="wc-result-box" style="margin-bottom:4px;">
+                            <span class="wc-lbl">應收水費 (WF)</span><span id="wc-r-wf" class="wc-val" style="font-size:17px;color:#1d4ed8;">0</span>
+                        </div>
+                        <div class="wc-result-box green" style="margin-bottom:4px;">
+                            <span class="wc-lbl" style="font-size:11px;">↳ 保護區優惠RF（計入TX）</span><span id="wc-r-rf-tx" class="wc-val" style="font-size:13px;">0</span>
+                        </div>
+                        <div class="wc-result-box" style="margin-bottom:4px;">
+                            <span class="wc-lbl">營業稅 (TX)</span><span id="wc-r-tx" class="wc-val">0</span>
+                        </div>
+                        <div class="wc-2col">
+                            <div class="wc-result-box"><span class="wc-lbl">電子帳單優惠</span><span id="wc-r-ebill" class="wc-val" style="color:#6366f1;">0</span></div>
+                            <div class="wc-result-box"><span class="wc-lbl">遲延費</span><span id="wc-r-late-val" class="wc-val" style="color:#dc2626;">0</span></div>
+                        </div>
+                        <div class="wc-subtotal-bar"><span class="wc-sub-label">水費小計</span><span id="wc-r-sub1" class="wc-sub-val">0</span></div>
+                        <div class="wc-section-hdr">代徵費用</div>
+                        <div class="wc-2col">
+                            <div class="wc-result-box"><span class="wc-lbl">清潔費 (CC)</span><span id="wc-r-cc" class="wc-val">0</span></div>
+                            <div class="wc-result-box"><span class="wc-lbl">保育費 (RP)</span><span id="wc-r-rp" class="wc-val">0</span></div>
+                        </div>
+                        <div class="wc-result-box green" style="margin-bottom:4px;">
+                            <span class="wc-lbl">保護區優惠 (RF)</span><span id="wc-r-rf" class="wc-val" style="color:#15803d;">0</span>
+                        </div>
+                        <div class="wc-subtotal-bar purple"><span class="wc-sub-label">代徵小計</span><span id="wc-r-sub2" class="wc-sub-val">0</span></div>
+                        <div class="wc-grand-total">
+                            <div><div class="wc-gt-label">★ 應繳合計</div><div class="wc-gt-sub">水費小計 ＋ 代徵小計</div></div>
+                            <div id="wc-r-total" class="wc-gt-val">0</div>
+                        </div>
+                        <div style="margin-top:10px;font-size:11px;color:#94a3b8;line-height:1.7;padding:8px;background:white;border-radius:8px;border:1px solid #f1f5f9;">
+                            <b style="color:#64748b;">計算說明：</b>
+                            TX＝(WF＋RF)×5%　CC＝清規費率×實用度數　RP＝用水費×5%　RF＝用水費×(−15%)
+                            <br>電子帳單：普通隔月−5元，其餘−3元 ｜ 臨時×1.5　違章×1.2　五折：40度內半價
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:16px;justify-content:space-between;align-items:center;">
+                <button onclick="exportWaterCalcXLS()" style="flex:1;padding:10px;background:linear-gradient(135deg,#059669,#10b981);color:white;border:none;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700;">📥 匯出 Excel</button>
+                <button class="close-modal" style="flex:0 0 80px;background:#64748b;" onclick="closeWaterCalcModal()">關閉</button>
+            </div>
+        </div>
+    </div>
+
+
+    
+    <!-- ══ AI 小幫手 Modal ══ -->
+    <div id="ai-modal" class="modal">
+        <div class="modal-content">
+            <div class="ai-hdr">
+                <div>
+                    <div class="ai-hdr-title">🤖 AI 小幫手</div>
+                    <div class="ai-hdr-sub">Powered by Claude · 可上傳 PDF / 圖片詢問</div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <button onclick="clearAiChat()" style="padding:4px 10px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:6px;color:white;font-size:11px;cursor:pointer;">🗑 清除</button>
+                    <button onclick="closeAiModal()" style="padding:4px 10px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:6px;color:white;font-size:11px;cursor:pointer;">✕</button>
+                </div>
+            </div>
+            <div id="ai-messages" class="ai-messages">
+                <div style="text-align:center;color:#94a3b8;font-size:12px;padding:20px;">
+                    👋 您好！我是 AI 小幫手。<br>可以上傳 PDF 或圖片，並輸入問題詢問我。
+                </div>
+            </div>
+            <div class="ai-inp-area">
+                <div id="ai-file-preview" style="display:none;" class="ai-file-preview">
+                    <span id="ai-file-name"></span>
+                    <button onclick="clearAiFile()" style="background:none;border:none;cursor:pointer;color:#dc2626;font-size:11px;">✕</button>
+                </div>
+                <div class="ai-tools">
+                    <label class="ai-tool-btn">📎 上傳檔案
+                        <input type="file" id="ai-file-input" accept=".pdf,image/*" style="display:none;" onchange="handleAiFile(this)">
+                    </label>
+                    <button class="ai-tool-btn" onclick="clearAiChat()">🗑 清除對話</button>
+                </div>
+                <div class="ai-inp-row">
+                    <textarea id="ai-ta" class="ai-ta" rows="2"
+                        placeholder="輸入問題… (Shift+Enter 換行，Enter 送出)"
+                        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAiMsg();}"></textarea>
+                    <button id="ai-send-btn" class="ai-send" onclick="sendAiMsg()">送出</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
